@@ -18,6 +18,10 @@ import { FIT_JS, XTERM_CSS, XTERM_JS } from "./xterm-assets";
 // react-native-webview's class typings resolve props to `never` under React 19 types.
 const TerminalWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 
+// The native input always holds these invisible characters so Backspace on an
+// "empty" field still changes the text (Android does not report it otherwise).
+const SENTINEL = "\u200B\u200B";
+
 type Status = "connecting" | "connected" | "closed" | "exited";
 
 const safeScript = (js: string) => js.replace(/<\/script/gi, "<\\/script");
@@ -85,9 +89,17 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
   const [ctrl, setCtrl] = useState(false);
   const [fontSize, setFontSize] = useState(13);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const webReady = useRef(false);
+  const queued = useRef<unknown[]>([]);
+  /** Messages for xterm wait until the WebView has loaded it. */
   const html = useMemo(() => buildHtml(xtermThemes[t.dark ? "dark" : "light"]), [t.dark]);
+  // A new page (theme change) must load xterm again before it can receive output.
+  useEffect(() => { webReady.current = false; }, [html]);
 
-  const toWeb = (m: unknown) => web.current?.postMessage(JSON.stringify(m));
+  const toWeb = (m: unknown) => {
+    if (!webReady.current) { queued.current.push(m); return; }
+    web.current?.postMessage(JSON.stringify(m));
+  };
   const send = (m: unknown) => { if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(m)); };
 
   const connect = useCallback(() => {
@@ -100,13 +112,14 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
     socket.current = ws;
     ws.onopen = () => {
       if (socket.current !== ws) return;
-      setStatus("connected");
+      setStatus((s) => (s === "exited" ? s : "connected"));
       if (size.current) ws.send(JSON.stringify({ type: "resize", ...size.current }));
     };
     ws.onmessage = (event) => {
-      let payload: { type: string; data?: string; output?: string; message?: string; exitCode?: number };
+      let payload: { type: string; data?: string; output?: string; message?: string; exitCode?: number; terminal?: { status?: string } };
       try { payload = JSON.parse(String(event.data)); } catch { return; }
-      if (payload.type === "snapshot") toWeb({ type: "restore", data: payload.output ?? "" });
+      if (payload.type === "snapshot" && payload.terminal?.status === "exited") setStatus("exited");
+      if (payload.type === "snapshot") { queued.current = queued.current.filter((q) => (q as { type: string }).type !== "write" && (q as { type: string }).type !== "restore"); toWeb({ type: "restore", data: payload.output ?? "" }); }
       else if (payload.type === "output" && payload.data) toWeb({ type: "write", data: payload.data });
       else if (payload.type === "exit") { setStatus("exited"); onExit?.(); }
       else if (payload.type === "error") setError(payload.message ?? payload.data ?? "Terminal error");
@@ -114,6 +127,9 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
     ws.onerror = () => { if (socket.current === ws) setError("Koneksi terminal gagal. Pastikan Tailscale aktif."); };
     ws.onclose = () => { if (socket.current === ws) setStatus((s) => (s === "exited" ? s : "closed")); };
   }, [id]);
+
+  // Open the socket right away, in parallel with loading xterm in the WebView.
+  useEffect(() => { connect(); }, [connect]);
 
   useEffect(() => {
     const ping = setInterval(() => send({ type: "ping", time: Date.now() }), 25000);
@@ -123,22 +139,45 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
   const onMessage = (e: WebViewMessageEvent) => {
     let m: { type: string; data?: string; cols?: number; rows?: number; on?: boolean };
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.type === "ready") { size.current = { cols: m.cols!, rows: m.rows! }; connect(); }
+    if (m.type === "ready") {
+      size.current = { cols: m.cols!, rows: m.rows! };
+      webReady.current = true;
+      const pendingMsgs = queued.current;
+      queued.current = [];
+      for (const q of pendingMsgs) web.current?.postMessage(JSON.stringify(q));
+      send({ type: "resize", ...size.current });
+    }
     else if (m.type === "input") send({ type: "input", data: m.data });
     else if (m.type === "resize") { size.current = { cols: m.cols!, rows: m.rows! }; send({ type: "resize", cols: m.cols, rows: m.rows }); }
     else if (m.type === "tap") input.current?.focus();
   };
 
-  /** Sends typed text; with sticky Ctrl a single letter becomes its control code. */
+  // The field is only a capture surface: we send the *difference* to the
+  // previous text (new characters, or DEL per removed character) so fast
+  // typing, keyboard suggestions and Backspace each reach the shell once.
+  const prevText = useRef(SENTINEL);
+  const [field, setField] = useState({ text: SENTINEL });
   const typed = (text: string) => {
-    if (!text) return;
-    let data = text;
-    if (ctrl && text.length === 1) {
-      const code = text.toUpperCase().charCodeAt(0);
-      if (code >= 64 && code <= 95) data = String.fromCharCode(code - 64);
+    const prev = prevText.current;
+    let p = 0;
+    while (p < prev.length && p < text.length && prev[p] === text[p]) p++;
+    const removed = prev.length - p;
+    let inserted = text.slice(p).replace(/\u200B/g, "").replace(/\r?\n/g, "\r");
+    if (ctrl && removed === 0 && inserted.length === 1) {
+      const code = inserted.toUpperCase().charCodeAt(0);
+      if (code >= 64 && code <= 95) inserted = String.fromCharCode(code - 64);
       setCtrl(false);
     }
-    send({ type: "input", data });
+    const data = "\x7f".repeat(removed) + inserted;
+    if (data) send({ type: "input", data });
+    // Start over after Enter, when the field gets long, or once the sentinel is consumed.
+    if (/\n/.test(text) || text.length > 64 || !text.startsWith(SENTINEL)) {
+      prevText.current = SENTINEL;
+      setField({ text: SENTINEL });
+    } else {
+      prevText.current = text;
+      setField({ text });
+    }
   };
 
   const pressKey = (k: (typeof KEYS)[number]) => {
@@ -162,7 +201,7 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
       <TerminalWebView
         ref={web}
         originWhitelist={["*"]}
-        source={{ html }}
+        source={{ html, baseUrl: "https://terminal.toolsmith.local/" }}
         onMessage={onMessage}
         javaScriptEnabled
         keyboardDisplayRequiresUserAction={false}
@@ -170,22 +209,26 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
         style={{ flex: 1, backgroundColor: "transparent" }}
         onLayout={() => toWeb({ type: "fit" })}
       />
+      <Pressable onPress={() => input.current?.focus()} style={{ flexDirection: "row", alignItems: "center", backgroundColor: t.surface, borderTopColor: t.line, borderTopWidth: 1 }}>
+      <RNText style={{ color: ctrl ? t.accent : t.fgFaint, fontSize: font.sm, paddingLeft: space(3) }}>{ctrl ? "Ctrl +" : "⌨ Ketik di sini"}</RNText>
       <TextInput
         ref={input}
-        value=""
+        value={field.text}
+        selection={{ start: field.text.length, end: field.text.length }}
         onChangeText={typed}
-        onKeyPress={(e) => { if (e.nativeEvent.key === "Backspace") send({ type: "input", data: "\x7f" }); }}
-        onSubmitEditing={() => send({ type: "input", data: "\r" })}
-        submitBehavior="submit"
+        multiline
+        scrollEnabled={false}
+        submitBehavior="newline"
         autoCapitalize="none"
         autoCorrect={false}
         spellCheck={false}
         autoComplete="off"
         keyboardType={Platform.OS === "android" ? "visible-password" : "ascii-capable"}
-        placeholder={ctrl ? "Ctrl + …" : "Ketuk di sini untuk mengetik"}
-        placeholderTextColor={t.fgFaint}
-        style={{ height: 40, paddingHorizontal: space(3), color: t.fg, backgroundColor: t.surface, borderTopColor: t.line, borderTopWidth: 1, fontFamily: "monospace", fontSize: font.sm }}
+        accessibilityLabel="Input terminal"
+        caretHidden
+        style={{ flex: 1, height: 40, paddingHorizontal: space(3), color: t.fg, fontFamily: "monospace", fontSize: font.sm }}
       />
+      </Pressable>
       <ScrollView horizontal keyboardShouldPersistTaps="always" style={{ flexGrow: 0, backgroundColor: t.canvas, borderTopColor: t.line, borderTopWidth: 1 }} contentContainerStyle={{ padding: space(1.5), gap: space(1.5) }}>
         {KEYS.map((k) => (
           <Pressable key={k.label} onPress={() => pressKey(k)} style={{ minWidth: 40, height: 36, paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: k.ctrl && ctrl ? t.accent : t.surfaceHover }}>

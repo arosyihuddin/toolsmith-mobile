@@ -64,7 +64,7 @@ export const CodeEditorView = forwardRef<CodeEditorHandle, { onReady?: () => voi
     <EditorWebView
       ref={web}
       originWhitelist={["*"]}
-      source={{ html }}
+      source={{ html, baseUrl: "https://editor.toolsmith.local/" }}
       onMessage={onMessage}
       javaScriptEnabled
       keyboardDisplayRequiresUserAction={false}
