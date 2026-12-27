@@ -6,7 +6,8 @@ import { attempt, timeAgo } from "../../src/lib/format";
 import { useSession } from "../../src/session/SessionProvider";
 import { projectsApi } from "../../src/shared/api";
 import { useTheme } from "../../src/theme";
-import { Button, Card, EmptyState, Field, ListRow, Notice, Screen, Text, SkeletonList } from "../../src/ui";
+import { Button, Card, EmptyState, Field, ListRow, Notice, Screen, SkeletonList } from "../../src/ui";
+import { FormSheet } from "../../src/ui/FormSheet";
 
 export default function ProjectsScreen() {
   const t = useTheme();
@@ -15,12 +16,19 @@ export default function ProjectsScreen() {
   const [root, setRoot] = useState("");
   const [name, setName] = useState("");
   const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
 
+  const close = () => { setAdding(false); setRoot(""); setName(""); };
   const create = () => void attempt(async () => {
-    const project = await projectsApi.create(root.trim(), name.trim() || undefined);
-    setRoot(""); setName(""); setAdding(false);
-    await reload();
-    router.push({ pathname: "/projects/[id]", params: { id: project.id } });
+    setBusy(true);
+    try {
+      const project = await projectsApi.create(root.trim(), name.trim() || undefined);
+      close();
+      await reload();
+      router.push({ pathname: "/projects/[id]", params: { id: project.id } });
+    } finally {
+      setBusy(false);
+    }
   });
 
   return (
@@ -41,17 +49,11 @@ export default function ProjectsScreen() {
           ))}
         </Card>
       ) : null}
-      {adding ? (
-        <Card>
-          <Text weight="600">Proyek baru</Text>
-          <Field label="Folder root" value={root} onChangeText={setRoot} placeholder="/home/era/Documents/Rosik/toolsmith" />
+      <Button title="Tambah proyek" onPress={() => setAdding(true)} />
+      <FormSheet visible={adding} title="Proyek baru" onClose={close} confirmLabel="Buat" onConfirm={create} confirmDisabled={!root.trim()} busy={busy}>
+          <Field label="Folder root" value={root} onChangeText={setRoot} placeholder="/home/era/Documents/Rosik/toolsmith" autoCapitalize="none" autoCorrect={false} autoFocus />
           <Field label="Nama" value={name} onChangeText={setName} placeholder="opsional, default nama folder" autoCapitalize="words" />
-          <Button title="Buat proyek" variant="primary" onPress={create} disabled={!root.trim()} />
-          <Button title="Batal" variant="ghost" onPress={() => setAdding(false)} />
-        </Card>
-      ) : (
-        <Button title="Tambah proyek" onPress={() => setAdding(true)} />
-      )}
+      </FormSheet>
     </Screen>
   );
 }

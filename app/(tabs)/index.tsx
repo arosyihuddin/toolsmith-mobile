@@ -15,7 +15,7 @@ import { timeAgo } from "../../src/lib/format";
 import { useSession } from "../../src/session/SessionProvider";
 import { dashboardApi, logsApi, projectsApi } from "../../src/shared/api";
 import type { RiskLevel, SystemTelemetry } from "../../src/shared/types";
-import { radius, space, useTheme } from "../../src/theme";
+import { radius, space, useTheme, fonts } from "../../src/theme";
 import { Badge, Card, Notice, Row, Screen, Skeleton, Text } from "../../src/ui";
 
 const uptimeLabel = (seconds?: number) => {
@@ -47,7 +47,7 @@ function SectionHead({ title, link, onPress }: { title: string; link?: string; o
 function CellGrid({ cells, columns }: { cells: React.ReactNode[]; columns: number }) {
   const t = useTheme();
   return (
-    <View style={{ borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, backgroundColor: t.line, overflow: "hidden", flexDirection: "row", flexWrap: "wrap", gap: StyleSheet.hairlineWidth }}>
+    <View style={{ borderRadius: radius.md, backgroundColor: t.line, overflow: "hidden", flexDirection: "row", flexWrap: "wrap", gap: StyleSheet.hairlineWidth }}>
       {cells.map((cell, i) => (
         <View key={i} style={{ width: `${100 / columns}%`, flexGrow: 1, flexBasis: `${100 / columns - 1}%`, backgroundColor: t.surfaceRaised }}>{cell}</View>
       ))}
@@ -117,7 +117,7 @@ function SystemPanel({ system, transport }: { system: SystemTelemetry; transport
   const t = useTheme();
   return (
     <Panel title="System" tag="LIVE">
-      <View style={{ borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, backgroundColor: t.surface, padding: space(3), gap: 2 }}>
+      <View style={{ borderRadius: radius.md, backgroundColor: t.surface, padding: space(3), gap: 2 }}>
         <Text size="xs" tone="faint">Host</Text>
         <Text weight="500" numberOfLines={1}>{system.os?.hostname ?? "—"}</Text>
         <Text size="sm" tone="subtle" numberOfLines={1}>{system.os?.pretty_name ?? system.os?.platform ?? "—"} · {system.os?.architecture ?? "—"}</Text>
@@ -140,7 +140,7 @@ function StoragePanel({ system }: { system: SystemTelemetry }) {
   return (
     <Panel title="GPU & Storage" tag="LIVE">
       {gpu ? (
-        <View style={{ borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, backgroundColor: t.surface, padding: space(3), gap: space(2) }}>
+        <View style={{ borderRadius: radius.md, backgroundColor: t.surface, padding: space(3), gap: space(2) }}>
           <Row style={{ justifyContent: "space-between" }}>
             <Text size="sm" tone="subtle">GPU{devices.length > 1 ? ` · ${devices.length} devices` : ""}</Text>
             <Text size="sm" weight="500" numberOfLines={1} style={{ flexShrink: 1 }}>{gpu.name ?? "Unknown GPU"}</Text>
@@ -173,7 +173,7 @@ function RuntimePanel({ system }: { system: SystemTelemetry }) {
   const runtimes = Object.entries(system.runtime ?? {});
   const interfaces = system.network?.interfaces ?? [];
   const up = interfaces.filter((n) => n.up).length;
-  const box = { borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, backgroundColor: t.surface, paddingHorizontal: space(2.5), paddingVertical: space(2) };
+  const box = { borderRadius: radius.sm, backgroundColor: t.surface, paddingHorizontal: space(2.5), paddingVertical: space(2) };
   return (
     <Panel title="Runtime & Network" tag="LIVE">
       <Row style={{ justifyContent: "space-between" }}>
@@ -319,7 +319,7 @@ export default function OverviewScreen() {
             {recent.data?.length === 0 ? <Text tone="subtle" style={{ textAlign: "center", paddingVertical: space(6) }}>Belum ada tool yang dipanggil agent.</Text> : null}
             {recent.data?.map((log, i) => (
               <Row key={log.id} style={{ paddingVertical: space(2.5), borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: t.line }}>
-                <Text numberOfLines={1} style={{ flex: 1, fontFamily: "monospace" }}>{log.toolName}</Text>
+                <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.mono }}>{log.toolName}</Text>
                 <Text size="xs" tone="faint">{timeAgo(log.timestamp)}</Text>
                 <Badge label={log.status === "waiting_approval" ? "approval" : log.status} tone={logTone(log.status)} />
               </Row>
@@ -343,7 +343,7 @@ export default function OverviewScreen() {
                 <Row>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text weight="500" numberOfLines={1}>{p.name}</Text>
-                    <Text size="xs" tone="faint" numberOfLines={1} style={{ fontFamily: "monospace" }}>{p.root}</Text>
+                    <Text size="xs" tone="faint" numberOfLines={1} style={{ fontFamily: fonts.mono }}>{p.root}</Text>
                   </View>
                   {p.openTodos ? <Badge label={`${p.openTodos} todo`} tone="info" /> : null}
                   {p.lastAgent ? <Text size="xs" tone="subtle">{p.lastAgent} · {timeAgo(p.lastActiveAt ?? p.updatedAt)}</Text> : null}

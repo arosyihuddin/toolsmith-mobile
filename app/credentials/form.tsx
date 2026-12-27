@@ -1,10 +1,10 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Switch, View } from "react-native";
+import { Alert, View } from "react-native";
 import { lines } from "../../src/lib/format";
 import { credentialsApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
-import { Button, Card, CodeInput, Field, Loading, Notice, Row, Screen, Text } from "../../src/ui";
+import { Button, Card, CodeInput, Field, Loading, Notice, Row, Screen, Text, Switch } from "../../src/ui";
 
 // Same slug rule as the console: "Toko Budi" -> "toko-budi".
 const slug = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);

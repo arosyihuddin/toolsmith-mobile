@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { RefreshControl, Switch, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { useResource } from "../src/hooks/useResource";
 import { attempt } from "../src/lib/format";
 import { permissionLabel, riskTone } from "../src/lib/tools";
@@ -10,7 +10,7 @@ import { toolsApi } from "../src/shared/api";
 import { permissionOptions, toolCategories, toolPermissionSections } from "../src/shared/tool-labels";
 import type { RiskLevel, Tool, ToolPermission } from "../src/shared/types";
 import { space, useTheme } from "../src/theme";
-import { Badge, Card, EmptyState, ListRow, Notice, Row, Screen, SearchField, Segmented, Text, SkeletonList } from "../src/ui";
+import { Badge, Card, EmptyState, ListRow, Notice, Row, Screen, SearchField, Segmented, Text, SkeletonList, Switch } from "../src/ui";
 import { Picker } from "../src/ui/Picker";
 
 

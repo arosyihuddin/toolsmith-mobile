@@ -1,11 +1,10 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Switch } from "react-native";
 import { lines } from "../../src/lib/format";
 import { upstreamApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import type { UpstreamAuthType, UpstreamServerInput, UpstreamTestResult, UpstreamTransport } from "../../src/shared/types";
-import { Button, Card, CodeInput, Field, Loading, Notice, Row, Screen, Segmented, Text } from "../../src/ui";
+import { Button, Card, CodeInput, Field, Loading, Notice, Row, Screen, Segmented, Text, Switch } from "../../src/ui";
 
 /** "KEY=value" per line -> record. Empty lines ignored. */
 function parsePairs(text: string, sep = "="): Record<string, string> {

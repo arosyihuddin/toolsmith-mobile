@@ -1,7 +1,7 @@
 import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import { useState } from "react";
-import { RefreshControl, Switch, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
 import { readBase64 } from "../../src/lib/files";
 import { attempt, lines } from "../../src/lib/format";
@@ -10,7 +10,7 @@ import { skillsApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import type { DiscoveredSkill } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Notice, Row, Screen, Segmented, Text, SkeletonList } from "../../src/ui";
+import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Notice, Row, Screen, Segmented, Text, SkeletonList, Switch } from "../../src/ui";
 
 type Mode = "list" | "discover" | "upload" | "create";
 

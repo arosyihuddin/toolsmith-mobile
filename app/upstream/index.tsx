@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import { Plus } from "lucide-react-native";
-import { RefreshControl, Switch, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt } from "../../src/lib/format";
 import { useSession } from "../../src/session/SessionProvider";
 import { upstreamApi } from "../../src/shared/api";
 import { upstreamTone } from "../../src/lib/tools";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, EmptyState, ListRow, Notice, Screen, SkeletonList } from "../../src/ui";
+import { Badge, Button, Card, EmptyState, ListRow, Notice, Screen, SkeletonList, Switch } from "../../src/ui";
 
 
 export default function UpstreamScreen() {

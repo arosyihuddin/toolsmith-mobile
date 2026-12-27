@@ -4,7 +4,7 @@ import { useResource } from "../src/hooks/useResource";
 import { attempt, bytes, timeAgo } from "../src/lib/format";
 import { useSession } from "../src/session/SessionProvider";
 import { processesApi, type ManagedProcess } from "../src/shared/api";
-import { useTheme } from "../src/theme";
+import { useTheme, fonts } from "../src/theme";
 import { Badge, Button, Card, EmptyState, Notice, Row, Screen, Segmented, Text, SkeletonList } from "../src/ui";
 
 const tone = (s: ManagedProcess["status"]) => (s === "running" ? "success" : s === "failed" ? "danger" : s === "stopping" ? "warning" : "default");
@@ -30,7 +30,7 @@ export default function ProcessesScreen() {
       {shown.map((p) => (
         <Card key={p.id}>
           <Row style={{ justifyContent: "space-between" }}>
-            <Text weight="600" numberOfLines={2} style={{ flexShrink: 1, fontFamily: "monospace" }}>{p.label}</Text>
+            <Text weight="600" numberOfLines={2} style={{ flexShrink: 1, fontFamily: fonts.mono }}>{p.label}</Text>
             <Badge label={p.status} tone={tone(p.status)} />
           </Row>
           <Text size="xs" tone="subtle">

@@ -5,6 +5,7 @@
  * a TERMINAL panel and a status bar. Behaviour is ported from the console's
  * workspace editor: open tabs are stored with the runtime's editor-session API.
  */
+import { fonts } from "../../src/theme";
 import * as SecureStore from "expo-secure-store";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowUp, ChevronLeft, ChevronRight, Files, Folder, FolderOpen, GitBranch, Minus, Plus, Redo2, Save, Search, SquareTerminal, Undo2, X } from "lucide-react-native";
@@ -491,7 +492,7 @@ export default function CodeScreen() {
               ) : null}
               {panelTab === "output" ? (
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, paddingTop: 4 }}>
-                  {output.length ? output.map((line, i) => <RNText key={i} selectable style={{ color: vs.sideBarFg, fontSize: 12, fontFamily: "monospace", lineHeight: 18 }}>{line}</RNText>) : <RNText style={{ color: vs.sideBarTitle, fontSize: 13 }}>Belum ada output.</RNText>}
+                  {output.length ? output.map((line, i) => <RNText key={i} selectable style={{ color: vs.sideBarFg, fontSize: 12, fontFamily: fonts.mono, lineHeight: 18 }}>{line}</RNText>) : <RNText style={{ color: vs.sideBarTitle, fontSize: 13 }}>Belum ada output.</RNText>}
                 </ScrollView>
               ) : null}
               <View style={{ flex: panelTab === "terminal" ? 1 : 0, height: panelTab === "terminal" ? undefined : 0, overflow: "hidden" }}>
@@ -520,7 +521,7 @@ export default function CodeScreen() {
         </Pressable>
         {dirtyCount ? <RNText style={{ color: vs.statusFg, fontSize: 12, paddingHorizontal: 6 }}>{dirtyCount} belum disimpan</RNText> : null}
         <Pressable accessibilityLabel="Mode Vim" onPress={toggleVim} onLongPress={() => setShortcutsOpen(true)} style={{ height: 24, justifyContent: "center", paddingHorizontal: 8, backgroundColor: vimOn ? "rgba(255,255,255,0.16)" : "transparent" }}>
-          <RNText style={{ color: vs.statusFg, fontSize: 12, fontFamily: vimOn ? "monospace" : undefined, fontWeight: vimOn ? "700" : "400" }}>{vimOn ? vimModeLabel(vimMode) || "-- NORMAL --" : "Vim: mati"}</RNText>
+          <RNText style={{ color: vs.statusFg, fontSize: 12, fontFamily: vimOn ? fonts.mono : undefined, fontWeight: vimOn ? "700" : "400" }}>{vimOn ? vimModeLabel(vimMode) || "-- NORMAL --" : "Vim: mati"}</RNText>
         </Pressable>
         <View style={{ flex: 1 }} />
         {activeTab && cursor ? <RNText style={{ color: vs.statusFg, fontSize: 12, paddingHorizontal: 6 }}>Ln {cursor.line}, Col {cursor.col}{cursor.selected ? ` (${cursor.selected} dipilih)` : ""}</RNText> : null}

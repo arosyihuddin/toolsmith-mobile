@@ -16,18 +16,19 @@ export function Picker<T extends string>({ label, value, options, onChange, comp
       {label ? <Text size="sm" tone="muted" weight="500">{label}</Text> : null}
       <Pressable
         onPress={() => setOpen(true)}
-        style={{ height: 44, borderRadius: radius.md, backgroundColor: t.field, borderColor: t.fieldLine, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space(3), flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2) }}
+        style={({ pressed }) => ({ height: 44, borderRadius: radius.md, backgroundColor: pressed ? t.surfaceHover : t.field, paddingHorizontal: space(4), flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2) })}
       >
-        <Text numberOfLines={1} style={{ flex: 1, fontSize: font.md }}>{current?.label ?? value}</Text>
-        <ChevronDown size={16} color={t.fgSubtle} />
+        <Text numberOfLines={1} style={{ flex: 1 }}>{current?.label ?? value}</Text>
+        <ChevronDown size={16} color={t.fgSubtle} strokeWidth={2.4} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }} onPress={() => setOpen(false)}>
-          <Pressable style={{ backgroundColor: t.surfaceRaised, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: insets.bottom + space(2), maxHeight: "70%" }}>
-            {label ? <Text weight="600" style={{ padding: space(4), paddingBottom: space(2) }}>{label}</Text> : <View style={{ height: space(2) }} />}
+          <Pressable style={{ backgroundColor: t.surfaceRaised, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingBottom: insets.bottom + space(2), maxHeight: "70%" }}>
+            <View style={{ alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: t.surfaceActive, marginTop: space(1.5) }} />
+            {label ? <Text weight="600" style={{ textAlign: "center", paddingHorizontal: space(4), paddingTop: space(3), paddingBottom: space(2) }}>{label}</Text> : <View style={{ height: space(2) }} />}
             <ScrollView>
               {options.map((o) => (
-                <Pressable key={o.value} onPress={() => { onChange(o.value); setOpen(false); }} style={({ pressed }) => ({ paddingHorizontal: space(4), paddingVertical: space(3), flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: pressed ? t.surfaceHover : "transparent" })}>
+                <Pressable key={o.value} onPress={() => { onChange(o.value); setOpen(false); }} style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: space(5), paddingVertical: space(3), flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: pressed ? t.surfaceHover : "transparent", borderTopColor: t.line, borderTopWidth: StyleSheet.hairlineWidth })}>
                   <Text>{o.label}</Text>
                   {o.value === value ? <Check size={18} color={t.accent} /> : null}
                 </Pressable>

@@ -1,13 +1,13 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Circle, CircleCheck, CircleDot, Pin, PinOff, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, RefreshControl, Switch, View } from "react-native";
+import { Alert, Pressable, RefreshControl, View } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt, lines, timeAgo } from "../../src/lib/format";
 import { projectsApi, skillsApi } from "../../src/shared/api";
 import type { ProjectNote, ProjectTodo, ProjectTodoStatus } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, CodeInput, Field, ListRow, Loading, Mono, Notice, Row, Screen, Segmented, Text } from "../../src/ui";
+import { Badge, Button, Card, CodeInput, Field, ListRow, Loading, Mono, Notice, Row, Screen, Segmented, Text, Switch } from "../../src/ui";
 
 type Tab = "overview" | "todos" | "notes" | "activity" | "docs" | "skills";
 const nextStatus: Record<ProjectTodoStatus, ProjectTodoStatus> = { pending: "in_progress", in_progress: "completed", completed: "pending" };

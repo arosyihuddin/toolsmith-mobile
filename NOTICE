@@ -13,3 +13,5 @@ Bundled into the app, under their own licenses (see THIRD_PARTY_LICENSES):
 
 - xterm.js and @xterm/addon-fit, MIT, copyright the xterm.js authors.
 - Meslo LG Nerd Font Mono, Apache-2.0, copyright André Berg.
+- Inter (Android text font), SIL Open Font License 1.1, copyright The Inter
+  Project Authors.

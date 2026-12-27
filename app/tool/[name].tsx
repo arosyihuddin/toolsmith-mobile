@@ -1,5 +1,4 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Switch } from "react-native";
 import { PermissionEditor } from "../../src/components/PermissionEditor";
 import { SudoSettings } from "../../src/components/SudoSettings";
 import { useResource } from "../../src/hooks/useResource";
@@ -8,7 +7,7 @@ import { riskTone } from "../../src/lib/tools";
 import { useSession } from "../../src/session/SessionProvider";
 import { toolsApi } from "../../src/shared/api";
 import { toolCategories } from "../../src/shared/tool-labels";
-import { Badge, Card, ListRow, Loading, Notice, Row, Screen, Text } from "../../src/ui";
+import { Badge, Card, ListRow, Loading, Notice, Row, Screen, Text, Switch } from "../../src/ui";
 
 export default function ToolDetailScreen() {
   const { name } = useLocalSearchParams<{ name: string }>();

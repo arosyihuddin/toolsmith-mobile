@@ -9,7 +9,7 @@ import { attempt } from "../src/lib/format";
 import { authHeaders } from "../src/shared/connection";
 import { workspaceApi } from "../src/shared/api";
 import { basename, displayPath, previewKindFor } from "../src/shared/workspace-path";
-import { radius, space, useTheme } from "../src/theme";
+import { radius, space, useTheme, fonts } from "../src/theme";
 import { Button, Card, CodeInput, Loading, Notice, Row, Screen, Segmented, Text } from "../src/ui";
 
 const EDIT_LIMIT = 300_000; // characters; larger files open read-only
@@ -50,7 +50,7 @@ function DiffView({ path }: { path: string }) {
       <ScrollView horizontal style={{ borderRadius: radius.md, backgroundColor: t.surfaceHover }}>
         <View style={{ padding: space(2) }}>
           {shown.map((l, i) => (
-            <RNText key={i} selectable style={{ fontFamily: "monospace", fontSize: 12, color: l.kind === "+" ? t.success : l.kind === "-" ? t.danger : t.fgMuted, backgroundColor: l.kind === "+" ? t.successTint : l.kind === "-" ? t.dangerTint : "transparent" }}>
+            <RNText key={i} selectable style={{ fontFamily: fonts.mono, fontSize: 12, color: l.kind === "+" ? t.success : l.kind === "-" ? t.danger : t.fgMuted, backgroundColor: l.kind === "+" ? t.successTint : l.kind === "-" ? t.dangerTint : "transparent" }}>
               {l.kind} {l.text}
             </RNText>
           ))}

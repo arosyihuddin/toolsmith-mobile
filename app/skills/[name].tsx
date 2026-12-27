@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Switch } from "react-native";
+import { Alert } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt, bytes } from "../../src/lib/format";
 import { skillsApi } from "../../src/shared/api";
 import type { SkillFileContent } from "../../src/shared/types";
-import { Badge, Button, Card, CodeInput, ListRow, Loading, Mono, Notice, Row, Screen, Text } from "../../src/ui";
+import { Badge, Button, Card, CodeInput, ListRow, Loading, Mono, Notice, Row, Screen, Text, Switch } from "../../src/ui";
 
 export default function SkillDetailScreen() {
   const { name } = useLocalSearchParams<{ name: string }>();

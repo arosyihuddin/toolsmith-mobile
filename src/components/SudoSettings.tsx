@@ -1,11 +1,11 @@
 /** Root-command whitelist and sudo password for the sudo_exec tool. */
 import { Plus, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Switch, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { rootCommandsApi, type RootCommandConfig, type RootCommandRule } from "../shared/api";
 import { errorMessage } from "../shared/http";
 import { space, useTheme } from "../theme";
-import { Button, Card, Field, Notice, Row, Text } from "../ui";
+import { Button, Card, Field, Notice, Row, Text, Switch } from "../ui";
 
 export function SudoSettings() {
   const t = useTheme();

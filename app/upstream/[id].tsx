@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, RefreshControl, Switch, View } from "react-native";
+import { Alert, Pressable, RefreshControl, View } from "react-native";
 import { PermissionEditor } from "../../src/components/PermissionEditor";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt } from "../../src/lib/format";
@@ -8,7 +8,7 @@ import { permissionLabel, upstreamTone } from "../../src/lib/tools";
 import { upstreamApi } from "../../src/shared/api";
 import type { ToolInputField, UpstreamTool } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, Loading, Notice, Row, Screen, Text } from "../../src/ui";
+import { Badge, Button, Card, Loading, Notice, Row, Screen, Text, Switch } from "../../src/ui";
 
 /** Flattens a JSON schema's top-level properties into rule-editor fields. */
 function fieldsFromSchema(schema: Record<string, unknown>): ToolInputField[] {
