@@ -2,7 +2,8 @@
 import { router, type Tabs } from "expo-router";
 import type { ComponentProps } from "react";
 import { ChevronDown, ChevronLeft } from "lucide-react-native";
-import { Pressable, StyleSheet, Text as RNText, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { RNText } from "../i18n/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "../session/SessionProvider";
 import { elevation, font, radius, space, useTheme } from "../theme";

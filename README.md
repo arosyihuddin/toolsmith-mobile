@@ -58,6 +58,9 @@ unduh), Favorites, Proyek, Skill, Terminal, Tunnels, Processes, Remote Desktop, 
   tombol Izinkan/Tolak. Token disimpan terenkripsi dengan kunci Android Keystore.
   Aktifkan di Lainnya → Pengaturan → Notifikasi approval.
 - Editor, Terminal, dan Files tampil layar penuh (tanpa tab bar bawah).
+- Dua bahasa: Indonesia dan English (Lainnya → Pengaturan → Bahasa; bawaan mengikuti
+  bahasa HP). Teks UI ditulis dalam bahasa Indonesia; terjemahan Inggris ada di
+  `src/i18n/en.ts` (entri persis + pola untuk teks berisi angka/nama).
 
 Catatan:
 - Terminal: websocket dibuka dari sisi native (bisa mengirim header token), xterm.js
@@ -73,3 +76,7 @@ Catatan:
 `assets/brand/logo.svg` sama dengan `toolsmith-console/public/favicon.svg`. Ikon app,
 adaptive icon Android (latar, depan, monokrom), dan splash dibuat dari SVG di
 `assets/brand/` dengan `rsvg-convert -w 1024 -h 1024`.
+
+## Lisensi
+
+Toolsmith Mobile berlisensi [Apache License 2.0](LICENSE). Lihat juga [NOTICE](NOTICE): layar Remote Desktop membuka viewer [TailRemote](https://github.com/LewisOrton/tailremote) (AGPL-3.0), program terpisah yang terpasang di komputer pengguna. App hanya menambahkan skrip kecil untuk scroll satu jari; TailRemote tidak diubah atau ikut dibundel. Kode dan font pihak ketiga yang dibundel ke app (xterm.js, font Meslo) beserta lisensinya ada di [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).

@@ -5,7 +5,8 @@
  */
 import { Plus, SquareTerminal, X } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { RNText } from "../i18n/text";
 import { useResource } from "../hooks/useResource";
 import { attempt } from "../lib/format";
 import { useSession } from "../session/SessionProvider";

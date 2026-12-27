@@ -1,6 +1,7 @@
 /** Vim helpers for touch screens: an extra-keys row and a shortcut sheet. */
 import { Keyboard, X } from "lucide-react-native";
-import { Modal, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { RNText } from "../i18n/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { VsTheme } from "./vscode-theme";
 

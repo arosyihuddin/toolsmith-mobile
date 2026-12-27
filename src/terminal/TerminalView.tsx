@@ -5,7 +5,8 @@
  * Protocol matches toolsmith-console/src/features/terminal/terminal.svelte.ts.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { RNText } from "../i18n/text";
 import { WebView, type WebViewMessageEvent, type WebViewProps } from "react-native-webview";
 import type { ComponentRef, ComponentType, Ref } from "react";
 import { terminalsApi } from "../shared/api";

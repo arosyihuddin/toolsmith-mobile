@@ -8,9 +8,11 @@ import { Alert, AppState, PermissionsAndroid, Platform } from "react-native";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { getRuntime } from "../shared/connection";
 import { useSession } from "../session/SessionProvider";
+import { currentLang, useI18n } from "../i18n";
 
 export function ApprovalWatcherSync() {
   const { instanceId, activeInstance } = useSession();
+  const { lang } = useI18n();
 
   useEffect(() => {
     if (!approvalWatcher.available) return;
@@ -22,8 +24,8 @@ export function ApprovalWatcherSync() {
   useEffect(() => {
     const runtime = getRuntime();
     if (!approvalWatcher.available || !runtime || !approvalWatcher.isEnabled()) return;
-    approvalWatcher.start(runtime.baseUrl, runtime.credential, activeInstance?.name ?? "Toolsmith");
-  }, [instanceId, activeInstance?.baseUrl]);
+    approvalWatcher.start(runtime.baseUrl, runtime.credential, activeInstance?.name ?? "Toolsmith", lang);
+  }, [instanceId, activeInstance?.baseUrl, lang]);
 
   return null;
 }
@@ -41,7 +43,7 @@ export async function setBackgroundApprovals(enabled: boolean, instanceName: str
       return false;
     }
   }
-  approvalWatcher.start(runtime.baseUrl, runtime.credential, instanceName);
+  approvalWatcher.start(runtime.baseUrl, runtime.credential, instanceName, currentLang());
   if (!approvalWatcher.isIgnoringBatteryOptimizations()) {
     Alert.alert(
       "Optimasi baterai",

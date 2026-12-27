@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
 
 interface ApprovalWatcherNative {
-  start(baseUrl: string, token: string, instanceName: string, intervalMs: number): void;
+  start(baseUrl: string, token: string, instanceName: string, intervalMs: number, lang: string): void;
   stop(): void;
   isEnabled(): boolean;
   setForeground(foreground: boolean): void;
@@ -15,7 +15,7 @@ const native = Platform.OS === "android" ? requireOptionalNativeModule<ApprovalW
 
 export const approvalWatcher = {
   available: !!native,
-  start: (baseUrl: string, token: string, instanceName: string, intervalMs = 5000) => native?.start(baseUrl, token, instanceName, intervalMs),
+  start: (baseUrl: string, token: string, instanceName: string, lang: string, intervalMs = 5000) => native?.start(baseUrl, token, instanceName, intervalMs, lang),
   stop: () => native?.stop(),
   isEnabled: () => native?.isEnabled() ?? false,
   setForeground: (foreground: boolean) => native?.setForeground(foreground),

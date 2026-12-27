@@ -2,7 +2,8 @@
 import { router } from "expo-router";
 import { Bell, BellRing, Check, ChevronRight, ShieldAlert, ShieldCheck, ShieldX, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Modal, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { Alert, Animated, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { RNText } from "../i18n/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { timeAgo } from "../lib/format";
 import { errorMessage } from "../shared/http";

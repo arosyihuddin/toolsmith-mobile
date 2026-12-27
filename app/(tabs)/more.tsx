@@ -1,7 +1,8 @@
 import { router, type Href } from "expo-router";
-import { Activity, BellRing, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
+import { Activity, BellRing, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
 import { Alert, Switch, View } from "react-native";
 import { useState } from "react";
+import { useI18n, type LangPref } from "../../src/i18n";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { setBackgroundApprovals } from "../../src/approvals/BackgroundApprovals";
 import { useResource } from "../../src/hooks/useResource";
@@ -9,7 +10,7 @@ import { useSession } from "../../src/session/SessionProvider";
 import { profileApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import { space, useTheme } from "../../src/theme";
-import { Card, IconTile, ListRow, Row, Screen, SectionTitle, Skeleton, Text } from "../../src/ui";
+import { Card, IconTile, ListRow, Row, Screen, Segmented, SectionTitle, Skeleton, Text } from "../../src/ui";
 
 type Tone = "accent" | "success" | "warning" | "info" | "default";
 type Item = { title: string; subtitle: string; href: Href; icon: typeof Plug; tone: Tone };
@@ -41,6 +42,7 @@ export default function MoreScreen() {
   const name = profile.data?.displayName ?? "";
   const initials = (name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
+  const i18n = useI18n();
   const [bgApprovals, setBgApprovals] = useState(() => approvalWatcher.isEnabled());
   const toggleBgApprovals = async (value: boolean) => {
     setBgApprovals(value);
@@ -90,6 +92,10 @@ export default function MoreScreen() {
       <Card style={{ paddingVertical: space(2) }}>
         <ListRow first icon={<IconTile><Server size={18} color={t.fgMuted} /></IconTile>} title="Instance" subtitle="Tambah, ubah, atau ganti runtime" onPress={() => router.push("/instances")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
         <ListRow icon={<IconTile><Fingerprint size={18} color={t.fgMuted} /></IconTile>} title="Kunci biometrik" subtitle="Sidik jari / Face ID saat membuka app" trailing={<Switch value={session.biometric} onValueChange={(v) => void toggleBiometric(v)} trackColor={{ true: t.accent }} />} />
+        <ListRow icon={<IconTile><Languages size={18} color={t.fgMuted} /></IconTile>} title="Bahasa" subtitle="Bahasa tampilan app" />
+        <View style={{ paddingHorizontal: space(2), paddingBottom: space(2) }}>
+          <Segmented<LangPref> value={i18n.pref} onChange={i18n.setPref} options={[{ value: "system", label: "Ikuti sistem" }, { value: "id", label: "Indonesia" }, { value: "en", label: "English" }]} />
+        </View>
         {approvalWatcher.available ? (
           <ListRow icon={<IconTile><BellRing size={18} color={t.fgMuted} /></IconTile>} title="Notifikasi approval" subtitle="Tampilkan approval di notifikasi HP walau app ditutup" trailing={<Switch value={bgApprovals} onValueChange={(v) => void toggleBgApprovals(v)} trackColor={{ true: t.accent }} />} />
         ) : null}

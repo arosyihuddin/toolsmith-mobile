@@ -1,7 +1,9 @@
 /** VS Code-style side bar views: Explorer tree, Search and Source Control. */
 import { ChevronDown, ChevronRight, ChevronsDownUp, FilePlus, Folder, FolderOpen, FolderPlus, RefreshCw, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { tr } from "../i18n";
+import { RNText } from "../i18n/text";
 import { fileKind } from "../lib/file-icons";
 import { attempt } from "../lib/format";
 import { workspaceApi, type GitChangeFile } from "../shared/api";
@@ -33,7 +35,7 @@ function InlineInput({ vs, placeholder, onSubmit, onCancel, depth = 0 }: { vs: V
   return (
     <View style={{ height: ROW + 4, justifyContent: "center", paddingLeft: 8 + depth * 12 + 18, paddingRight: 8 }}>
       <TextInput
-        autoFocus value={value} onChangeText={setValue} placeholder={placeholder} placeholderTextColor={vs.placeholder}
+        autoFocus value={value} onChangeText={setValue} placeholder={tr(placeholder)} placeholderTextColor={vs.placeholder}
         autoCapitalize="none" autoCorrect={false}
         onSubmitEditing={() => (value.trim() ? onSubmit(value.trim()) : onCancel())}
         onBlur={onCancel}
@@ -208,7 +210,7 @@ export function SearchView({ vs, root, onOpenFile, autoFocus }: { vs: VsTheme; r
       <View style={{ paddingHorizontal: 12, gap: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: vs.inputBg, borderWidth: 1, borderColor: vs.border, height: 30 }}>
           <TextInput
-            autoFocus={autoFocus} value={query} onChangeText={setQuery} placeholder={mode === "files" ? "Cari nama file" : "Cari teks"} placeholderTextColor={vs.placeholder}
+            autoFocus={autoFocus} value={query} onChangeText={setQuery} placeholder={tr(mode === "files" ? "Cari nama file" : "Cari teks")} placeholderTextColor={vs.placeholder}
             autoCapitalize="none" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => { if (mode === "content") void searchContent(); }}
             style={{ flex: 1, paddingHorizontal: 8, paddingVertical: 0, color: vs.inputFg, fontSize: 13 }}
           />

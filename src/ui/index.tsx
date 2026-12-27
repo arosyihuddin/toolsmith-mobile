@@ -5,23 +5,10 @@
  */
 import { Inbox, Search } from "lucide-react-native";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ActivityIndicator,
-  Animated,
-  Easing,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text as RNText,
-  TextInput,
-  View,
-  type RefreshControlProps,
-  type StyleProp,
-  type TextInputProps,
-  type TextProps,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, TextInput, View, type RefreshControlProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
+import { RNText } from "../i18n/text";
 import { font, radius, space, useTheme } from "../theme";
+import { tr } from "../i18n";
 
 type Tone = "default" | "muted" | "subtle" | "faint" | "danger" | "success" | "warning" | "accent";
 
@@ -121,7 +108,7 @@ export function Field({ label, hint, ...props }: TextInputProps & { label: strin
 }
 
 /** Text input with the shared field surface and an accent outline while focused. */
-function FocusInput({ style, onFocus, onBlur, ...props }: TextInputProps) {
+function FocusInput({ style, onFocus, onBlur, placeholder, ...props }: TextInputProps) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -132,6 +119,7 @@ function FocusInput({ style, onFocus, onBlur, ...props }: TextInputProps) {
         autoCorrect={false}
         selectionColor={t.accent}
         {...props}
+        placeholder={placeholder ? tr(placeholder) : placeholder}
         onFocus={(e) => { setFocused(true); onFocus?.(e); }}
         onBlur={(e) => { setFocused(false); onBlur?.(e); }}
         style={[{ color: t.fg }, style]}
@@ -302,13 +290,13 @@ export function SearchField(props: TextInputProps) {
     <View style={{ height: 44, borderRadius: radius.md, backgroundColor: t.surfaceHover, flexDirection: "row", alignItems: "center", paddingHorizontal: space(3), gap: space(2) }}>
       <SearchGlyph />
       <TextInput
-        placeholder="Cari…"
         placeholderTextColor={t.fgFaint}
         autoCapitalize="none"
         autoCorrect={false}
         clearButtonMode="while-editing"
         selectionColor={t.accent}
         {...props}
+        placeholder={tr(props.placeholder ?? "Cari…")}
         style={{ flex: 1, color: t.fg, fontSize: font.md, paddingVertical: 0 }}
       />
     </View>
@@ -333,6 +321,7 @@ export function CodeInput(props: TextInputProps) {
       placeholderTextColor={t.fgFaint}
       selectionColor={t.accent}
       {...props}
+      placeholder={props.placeholder ? tr(props.placeholder) : undefined}
       style={[{ minHeight: 160, borderRadius: radius.md, backgroundColor: t.field, borderColor: t.fieldLine, borderWidth: 1, padding: space(3.5), color: t.fg, fontSize: font.sm, fontFamily: "monospace", lineHeight: 20 }, props.style]}
     />
   );

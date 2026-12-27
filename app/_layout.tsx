@@ -7,6 +7,7 @@ import { ThemeProvider, useTheme } from "../src/theme";
 import { ApprovalsProvider } from "../src/approvals/ApprovalsProvider";
 import { GlobalApprovalModal } from "../src/approvals/ApprovalViews";
 import { Loading } from "../src/ui";
+import { I18nProvider, tr } from "../src/i18n";
 
 const TITLES: Record<string, string> = {
   approvals: "Approvals",
@@ -41,11 +42,11 @@ function RootStack() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.surface } }}>
         <Stack.Protected guard={phase === "ready"}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="instances" options={{ ...modal, title: "Instance" }} />
-          <Stack.Screen name="instance-form" options={{ ...modal, title: "Instance" }} />
+          <Stack.Screen name="instances" options={{ ...modal, title: tr("Instance") }} />
+          <Stack.Screen name="instance-form" options={{ ...modal, title: tr("Instance") }} />
           <Stack.Screen name="remote-viewer" options={{ headerShown: false, animation: "fade", orientation: "all" }} />
           {Object.entries(TITLES).map(([name, title]) => (
-            <Stack.Screen key={name} name={name} options={{ ...header, title }} />
+            <Stack.Screen key={name} name={name} options={{ ...header, title: tr(title) }} />
           ))}
         </Stack.Protected>
         <Stack.Protected guard={phase === "locked"}>
@@ -56,7 +57,7 @@ function RootStack() {
         </Stack.Protected>
       </Stack>
       {phase === "ready" ? <GlobalApprovalModal /> : null}
-          {phase === "ready" ? <ApprovalWatcherSync /> : null}
+      {phase === "ready" ? <ApprovalWatcherSync /> : null}
     </>
   );
 }
@@ -67,7 +68,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <SessionProvider>
           <ApprovalsProvider>
-            <RootStack />
+            <I18nProvider>
+              <RootStack />
+            </I18nProvider>
           </ApprovalsProvider>
         </SessionProvider>
       </ThemeProvider>

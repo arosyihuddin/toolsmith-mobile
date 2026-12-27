@@ -1,0 +1,15 @@
+Toolsmith Mobile
+Copyright 2026 Ahmad Rosyihuddin
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Remote Desktop screen opens the viewer of TailRemote
+(https://github.com/LewisOrton/tailremote, AGPL-3.0), a separate program
+installed on the user's computer, at that computer's own TailRemote address.
+The app adds a small script to the page for one-finger scrolling; it does
+not change, copy or bundle TailRemote.
+
+Bundled into the app, under their own licenses (see THIRD_PARTY_LICENSES):
+
+- xterm.js and @xterm/addon-fit, MIT, copyright the xterm.js authors.
+- Meslo LG Nerd Font Mono, Apache-2.0, copyright André Berg.
