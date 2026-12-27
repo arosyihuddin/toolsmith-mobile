@@ -58,7 +58,7 @@ export const toolCategories: {
   {
     id: "browser_automation",
     label: "Browser Automation",
-    description: "Mengendalikan browser lewat Toolsmith Extension: tab, halaman, klik, ketik, dan screenshot.",
+    description: "Mengendalikan browser lewat Toolsmith Extension: tab, klik, hover, drag, ketik, iframe, dialog, unggah dan unduh file, serta screenshot.",
   },
   {
     id: "files_search",

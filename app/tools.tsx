@@ -37,10 +37,8 @@ export default function ToolsScreen() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       <Segmented options={[{ value: "tools", label: "Tool" }, { value: "sections", label: "Kebijakan default" }]} value={mode} onChange={setMode} />
       {error ? <Notice text={error} /> : null}
-      {loading && !data ? <SkeletonList /> : null}
-
       {mode === "sections" ? (
-        toolPermissionSections.map((s) => (
+        loading && !data ? <SkeletonList /> : toolPermissionSections.map((s) => (
           <Card key={s.id}>
             <Text weight="600">{s.label}</Text>
             <Text size="sm" tone="subtle">{s.description}</Text>
@@ -55,6 +53,7 @@ export default function ToolsScreen() {
         <>
           <SearchField value={query} onChangeText={setQuery} placeholder="Cari tool…" />
           <Segmented options={[{ value: "all", label: "Semua" }, { value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }, { value: "isolated", label: "Isolated" }]} value={risk} onChange={setRisk} />
+          {loading && !data ? <SkeletonList /> : null}
           {data && grouped.length === 0 ? <EmptyState title="Tidak ada tool" /> : null}
           {grouped.map(({ category, tools }) => (
             <Card key={category.id}>
@@ -67,7 +66,7 @@ export default function ToolsScreen() {
                   key={tool.name}
                   first={i === 0}
                   title={tool.name}
-                  subtitle={`${permissionLabel(tool.permission)}${tool.permissionOverride ? "" : " (default)"}`}
+                  subtitle={tool.alwaysAsk && tool.permission !== "blocked" ? "Selalu minta persetujuan" : `${permissionLabel(tool.permission)}${tool.permissionOverride ? "" : " (default)"}`}
                   onPress={() => router.push({ pathname: "/tool/[name]", params: { name: tool.name } })}
                   trailing={
                     <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>

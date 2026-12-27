@@ -9,7 +9,7 @@ import { timeAgo } from "../lib/format";
 import { errorMessage } from "../shared/http";
 import type { Approval, ApprovalDecision } from "../shared/types";
 import { elevation, font, radius, space, useTheme } from "../theme";
-import { Badge, Button, EmptyState, IconTile, ListRow, Mono, Row, SectionTitle, Text } from "../ui";
+import { Badge, Button, EmptyState, IconTile, ListRow, Mono, Row, Notice, SectionTitle, Text } from "../ui";
 import { useApprovals } from "./ApprovalsProvider";
 
 export const argSummary = (args: Record<string, unknown>) => {
@@ -46,6 +46,7 @@ export function ApprovalDetail({ approval, onDone }: { approval: Approval; onDon
         </View>
       </Row>
       {approval.reason ? <Text size="sm" tone="muted" style={{ lineHeight: 20 }}>{approval.reason}</Text> : null}
+      <UploadSummary approval={approval} />
       <Mono text={JSON.stringify(approval.args, null, 2)} maxLines={16} />
       {approval.status === "pending" ? (
         <Row style={{ gap: space(3) }}>
@@ -54,6 +55,19 @@ export function ApprovalDetail({ approval, onDone }: { approval: Approval; onDon
         </Row>
       ) : null}
     </View>
+  );
+}
+
+/** browser_upload_file sends local files to a website: say plainly which files and where. */
+function UploadSummary({ approval }: { approval: Approval }) {
+  if (approval.tool !== "browser_upload_file") return null;
+  const paths = Array.isArray(approval.args?.paths) ? (approval.args.paths as unknown[]).filter((p): p is string => typeof p === "string") : [];
+  const host = typeof approval.args?.expectedHost === "string" ? approval.args.expectedHost : "";
+  return (
+    <Notice
+      tone="warning"
+      text={`Kirim ${paths.length} file ke ${host || "situs web"}:\n${paths.map((p) => "• " + p).join("\n")}`}
+    />
   );
 }
 

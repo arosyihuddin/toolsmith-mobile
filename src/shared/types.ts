@@ -34,6 +34,8 @@ export interface Tool {
   permissionOverride: ToolPermission | null;
   /** Built-in per-tool default applied when there is no override (older servers omit it). */
   defaultPermission?: ToolPermission | null;
+  /** Always asks for approval whatever is chosen; only Block goes further (older servers omit it). */
+  alwaysAsk?: boolean;
   sectionPermission: ToolPermission;
   customRule: ToolCustomRule;
   sectionCustomRule: ToolCustomRule;

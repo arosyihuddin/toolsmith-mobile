@@ -45,7 +45,6 @@ export default function TunnelsScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       {error ? <Notice text={error} /> : null}
-      {loading && !data ? <SkeletonList /> : null}
       {status.data && !available ? <Notice tone="warning" text={status.data.reason ?? "cloudflared belum terpasang di runtime."} /> : null}
       <Card>
         <Text weight="600">Cloudflare Quick Tunnel</Text>
@@ -53,6 +52,7 @@ export default function TunnelsScreen() {
         <Field label="Alamat lokal" value={target} onChangeText={setTarget} keyboardType="url" />
         <Button title="Buat tunnel" variant="primary" loading={busy} disabled={!available || !target.trim()} onPress={() => void attempt(async () => { setBusy(true); try { await tunnelsApi.start(target.trim()); await reload(); } finally { setBusy(false); } })} />
       </Card>
+      {loading && !data ? <SkeletonList /> : null}
       {data && data.length === 0 ? <EmptyState title="Belum ada tunnel" /> : null}
       {data?.map((x) => <TunnelCard key={x.id} tunnel={x} onChange={() => void reload()} />)}
     </Screen>

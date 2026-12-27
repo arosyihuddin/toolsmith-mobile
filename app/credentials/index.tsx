@@ -22,9 +22,9 @@ export default function CredentialsScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       {error ? <Notice text={error} /> : null}
-      {loading && !data ? <SkeletonList /> : null}
       {data && !data.encryptionConfigured ? <Notice tone="warning" text="security.encryption_key belum diatur di runtime, jadi akun browser tidak bisa disimpan." /> : null}
       <SearchField value={query} onChangeText={setQuery} placeholder="Cari akun…" />
+      {loading && !data ? <SkeletonList /> : null}
       {data && shown.length === 0 ? <EmptyState title="Belum ada akun browser" body="Akun yang disimpan bisa dipakai agent untuk login otomatis lewat Toolsmith Extension. Password tidak pernah dikirim ke agent." /> : null}
       {shown.length ? (
         <Card>
