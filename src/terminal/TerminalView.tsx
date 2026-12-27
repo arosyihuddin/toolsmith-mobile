@@ -5,7 +5,7 @@
  * Protocol matches toolsmith-console/src/features/terminal/terminal.svelte.ts.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, Text as RNText, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View } from "react-native";
 import { WebView, type WebViewMessageEvent, type WebViewProps } from "react-native-webview";
 import type { ComponentRef, ComponentType, Ref } from "react";
 import { terminalsApi } from "../shared/api";
@@ -24,21 +24,34 @@ const SENTINEL = "\u200B\u200B";
 
 type Status = "connecting" | "connected" | "closed" | "exited";
 
+// Bundled Nerd Font v3 (MesloLGS Nerd Font Mono, Apache-2.0; includes the nf-md icons
+// that lsd/eza/starship use). Android reads it from
+// the APK assets (expo-font plugin copies it to assets/fonts); iOS registers it with the app.
+const FONT_URL = Platform.OS === "android" ? "file:///android_asset/fonts/MesloLGSNerdFontMono-Regular.ttf" : "MesloLGSNerdFontMono-Regular.ttf";
+const FONT_FACE = `@font-face{font-family:"Toolsmith Nerd Font";src:local("MesloLGS Nerd Font Mono"),url("${FONT_URL}") format("truetype");font-weight:400;font-style:normal}`;
+const TERMINAL_FONT = '"Toolsmith Nerd Font", "MesloLGS Nerd Font Mono", "Symbols Nerd Font Mono", monospace';
+const BASE_URL = Platform.OS === "android" ? "file:///android_asset/" : "https://terminal.toolsmith.local/";
+
 const safeScript = (js: string) => js.replace(/<\/script/gi, "<\\/script");
 
 function buildHtml(theme: Record<string, string>) {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>${XTERM_CSS}
+${FONT_FACE}
 html,body{margin:0;padding:0;height:100%;background:${theme.background};overflow:hidden}
 #t{position:absolute;inset:4px}
 </style></head><body><div id="t"></div>
 <script>${safeScript(XTERM_JS)}</script>
 <script>${safeScript(FIT_JS)}</script>
 <script>
-(function(){
+function __tsmStart(){
   var post=function(m){window.ReactNativeWebView.postMessage(JSON.stringify(m))};
-  var term=new Terminal({fontFamily:'monospace',fontSize:13,cursorBlink:true,scrollback:5000,disableStdin:true,theme:${JSON.stringify(theme)},allowProposedApi:false});
+  var term=new Terminal({fontFamily:${JSON.stringify(TERMINAL_FONT)},fontSize:13,lineHeight:1.15,cursorBlink:true,cursorStyle:'block',cursorInactiveStyle:'block',scrollback:5000,theme:${JSON.stringify(theme)},allowProposedApi:false});
   var fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(document.getElementById('t'));
+  // stdin stays enabled so xterm can answer the shell's terminal queries
+  // (DA1/DA2, cursor position, colours; fish waits 10 s for DA1 otherwise).
+  // Typing still goes through the native input, so the xterm textarea never takes the keyboard.
+  if(term.textarea){term.textarea.readOnly=true;term.textarea.setAttribute('inputmode','none');term.textarea.setAttribute('tabindex','-1');}
   var ctrl=false;
   term.onData(function(d){
     if(ctrl&&d.length===1){var c=d.toUpperCase().charCodeAt(0);if(c>=64&&c<=95)d=String.fromCharCode(c-64);ctrl=false;post({type:'ctrl',on:false});}
@@ -58,6 +71,12 @@ html,body{margin:0;padding:0;height:100%;background:${theme.background};overflow
   window.addEventListener('message',onMsg);document.addEventListener('message',onMsg);
   setTimeout(function(){refit();post({type:'ready',cols:term.cols,rows:term.rows})},50);
   document.addEventListener('touchend',function(){post({type:'tap'})});
+}
+// Measure cells only after the Nerd Font is loaded, or glyph widths come out wrong.
+(function(){
+  var started=false;var go=function(){if(!started){started=true;__tsmStart();}};
+  try{document.fonts.load('13px "Toolsmith Nerd Font"').then(go,go);}catch(e){go();}
+  setTimeout(go,1500);
 })();
 </script></body></html>`;
 }
@@ -149,7 +168,11 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
     }
     else if (m.type === "input") send({ type: "input", data: m.data });
     else if (m.type === "resize") { size.current = { cols: m.cols!, rows: m.rows! }; send({ type: "resize", cols: m.cols, rows: m.rows }); }
-    else if (m.type === "tap") input.current?.focus();
+    else if (m.type === "tap") {
+      // Re-open the keyboard even when the field kept focus after it was dismissed.
+      const field = input.current;
+      if (field?.isFocused()) { field.blur(); setTimeout(() => field.focus(), 50); } else field?.focus();
+    }
   };
 
   // The field is only a capture surface: we send the *difference* to the
@@ -157,6 +180,15 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
   // typing, keyboard suggestions and Backspace each reach the shell once.
   const prevText = useRef(SENTINEL);
   const [field, setField] = useState({ text: SENTINEL });
+  // Some keyboards deliver Enter only as a key event, not as "\n" in the text.
+  const enterSent = useRef(0);
+  const textEnter = useRef(0);
+  const keyPress = (e: { nativeEvent: { key: string } }) => {
+    if (e.nativeEvent.key !== "Enter") return;
+    if (Date.now() - textEnter.current < 400) { textEnter.current = 0; return; }
+    enterSent.current = Date.now();
+    send({ type: "input", data: "\r" });
+  };
   const typed = (text: string) => {
     const prev = prevText.current;
     let p = 0;
@@ -168,6 +200,9 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
       if (code >= 64 && code <= 95) inserted = String.fromCharCode(code - 64);
       setCtrl(false);
     }
+    // Drop the newline that follows an Enter already sent from onKeyPress.
+    if (enterSent.current && Date.now() - enterSent.current < 400 && inserted.includes("\r")) { inserted = inserted.replace("\r", ""); enterSent.current = 0; }
+    else if (inserted.includes("\r")) textEnter.current = Date.now();
     const data = "\x7f".repeat(removed) + inserted;
     if (data) send({ type: "input", data });
     // Start over after Enter, when the field gets long, or once the sentinel is consumed.
@@ -201,7 +236,9 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
       <TerminalWebView
         ref={web}
         originWhitelist={["*"]}
-        source={{ html, baseUrl: "https://terminal.toolsmith.local/" }}
+        source={{ html, baseUrl: BASE_URL }}
+        allowFileAccess
+        allowFileAccessFromFileURLs
         onMessage={onMessage}
         javaScriptEnabled
         keyboardDisplayRequiresUserAction={false}
@@ -209,13 +246,12 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
         style={{ flex: 1, backgroundColor: "transparent" }}
         onLayout={() => toWeb({ type: "fit" })}
       />
-      <Pressable onPress={() => input.current?.focus()} style={{ flexDirection: "row", alignItems: "center", backgroundColor: t.surface, borderTopColor: t.line, borderTopWidth: 1 }}>
-      <RNText style={{ color: ctrl ? t.accent : t.fgFaint, fontSize: font.sm, paddingLeft: space(3) }}>{ctrl ? "Ctrl +" : "⌨ Ketik di sini"}</RNText>
       <TextInput
         ref={input}
         value={field.text}
         selection={{ start: field.text.length, end: field.text.length }}
         onChangeText={typed}
+        onKeyPress={keyPress}
         multiline
         scrollEnabled={false}
         submitBehavior="newline"
@@ -226,17 +262,18 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
         keyboardType={Platform.OS === "android" ? "visible-password" : "ascii-capable"}
         accessibilityLabel="Input terminal"
         caretHidden
-        style={{ flex: 1, height: 40, paddingHorizontal: space(3), color: t.fg, fontFamily: "monospace", fontSize: font.sm }}
+        // Invisible capture field: the terminal itself is the typing surface.
+        style={{ position: "absolute", left: 0, bottom: 0, width: 240, height: 44, opacity: 0, color: "transparent", zIndex: -1 }}
+        pointerEvents="none"
       />
-      </Pressable>
-      <ScrollView horizontal keyboardShouldPersistTaps="always" style={{ flexGrow: 0, backgroundColor: t.canvas, borderTopColor: t.line, borderTopWidth: 1 }} contentContainerStyle={{ padding: space(1.5), gap: space(1.5) }}>
+      <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, backgroundColor: t.dark ? "#141414" : "#ECECEC", borderTopColor: t.dark ? "#2A2A2A" : "#D6D6D6", borderTopWidth: StyleSheet.hairlineWidth }} contentContainerStyle={{ paddingHorizontal: 4, paddingVertical: 3, gap: 2 }}>
         {KEYS.map((k) => (
-          <Pressable key={k.label} onPress={() => pressKey(k)} style={{ minWidth: 40, height: 36, paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: k.ctrl && ctrl ? t.accent : t.surfaceHover }}>
-            <RNText style={{ color: k.ctrl && ctrl ? t.accentFg : t.fg, fontSize: font.sm, fontWeight: "600" }}>{k.label}</RNText>
+          <Pressable key={k.label} onPress={() => pressKey(k)} style={({ pressed }) => ({ minWidth: 46, height: 34, paddingHorizontal: space(2), borderRadius: 4, alignItems: "center", justifyContent: "center", backgroundColor: k.ctrl && ctrl ? t.accent : pressed ? (t.dark ? "#333" : "#D0D0D0") : "transparent" })}>
+            <RNText style={{ color: k.ctrl && ctrl ? t.accentFg : t.dark ? "#E6E6E6" : "#222", fontSize: font.sm, fontFamily: "monospace", fontWeight: "600" }}>{k.label}</RNText>
           </Pressable>
         ))}
-        <Pressable onPress={() => zoom(-1)} style={{ width: 40, height: 36, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: t.surfaceHover }}><RNText style={{ color: t.fg, fontSize: font.sm }}>A−</RNText></Pressable>
-        <Pressable onPress={() => zoom(1)} style={{ width: 40, height: 36, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: t.surfaceHover }}><RNText style={{ color: t.fg, fontSize: font.sm }}>A+</RNText></Pressable>
+        <Pressable onPress={() => zoom(-1)} style={{ width: 42, height: 34, alignItems: "center", justifyContent: "center" }}><RNText style={{ color: t.dark ? "#9A9A9A" : "#555", fontSize: font.sm }}>A−</RNText></Pressable>
+        <Pressable onPress={() => zoom(1)} style={{ width: 42, height: 34, alignItems: "center", justifyContent: "center" }}><RNText style={{ color: t.dark ? "#9A9A9A" : "#555", fontSize: font.sm }}>A+</RNText></Pressable>
       </ScrollView>
     </View>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { errorMessage } from "../shared/http";
+import { space } from "../theme";
 import { Button, Card, Field, Notice, Text } from "../ui";
 import type { InstanceInput } from "../session/SessionProvider";
 
@@ -35,7 +36,7 @@ export function InstanceForm({
 
   return (
     <>
-      <Card>
+      <Card style={{ gap: space(4) }}>
         <Field label="Nama" value={name} onChangeText={setName} placeholder="PC kantor" autoCapitalize="words" />
         <Field
           label="Alamat runtime"
@@ -57,7 +58,7 @@ export function InstanceForm({
         <Button title={submitLabel} variant="primary" onPress={submit} loading={busy} disabled={!baseUrl.trim() || (!editing && !credential.trim())} />
       </Card>
       {error ? <Notice text={error} /> : null}
-      <Text size="xs" tone="faint">App menghubungi runtime langsung lewat Tailscale untuk memeriksa alamat dan token sebelum menyimpan.</Text>
+      <Text size="xs" tone="faint" style={{ lineHeight: 17 }}>App menghubungi runtime langsung lewat Tailscale untuk memeriksa alamat dan token sebelum menyimpan.</Text>
     </>
   );
 }

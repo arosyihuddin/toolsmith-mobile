@@ -10,7 +10,7 @@ import { skillsApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import type { DiscoveredSkill } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Notice, Row, Screen, Segmented, Text } from "../../src/ui";
+import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Notice, Row, Screen, Segmented, Text, SkeletonList } from "../../src/ui";
 
 type Mode = "list" | "discover" | "upload" | "create";
 
@@ -19,7 +19,7 @@ const sourceLabel = (source: string) => (source.startsWith("upload:") ? "Unggaha
 export default function SkillsScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
-  const { data, error, refreshing, refresh, reload } = useResource(() => skillsApi.list(), [instanceId]);
+  const { data, error, loading, refreshing, refresh, reload } = useResource(() => skillsApi.list(), [instanceId]);
   const [mode, setMode] = useState<Mode>("list");
   const [overwrite, setOverwrite] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -42,6 +42,7 @@ export default function SkillsScreen() {
         { value: "list", label: "Skill" }, { value: "discover", label: "Temukan" }, { value: "upload", label: "Unggah" }, { value: "create", label: "Buat" },
       ]} />
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
       {notice ? <Notice tone="info" text={notice} /> : null}
 
       {mode === "list" ? (

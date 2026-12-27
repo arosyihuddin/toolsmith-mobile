@@ -6,7 +6,7 @@ import { useSession } from "../src/session/SessionProvider";
 import { logsApi } from "../src/shared/api";
 import type { ToolCallLog } from "../src/shared/types";
 import { useTheme } from "../src/theme";
-import { Badge, Card, EmptyState, Mono, Notice, Row, Screen, SearchField, Segmented, Text } from "../src/ui";
+import { Badge, Card, EmptyState, Mono, Notice, Row, Screen, SearchField, Segmented, Text, SkeletonList } from "../src/ui";
 
 type Filter = "all" | "error" | "approval";
 
@@ -54,7 +54,7 @@ export default function LogsScreen() {
   const { instanceId } = useSession();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const { data, error, refreshing, refresh } = useResource(() => logsApi.list(300), [instanceId], { intervalMs: 10000 });
+  const { data, error, loading, refreshing, refresh } = useResource(() => logsApi.list(300), [instanceId], { intervalMs: 10000 });
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -70,6 +70,7 @@ export default function LogsScreen() {
       <SearchField value={query} onChangeText={setQuery} placeholder="Cari tool atau argumen…" />
       <Segmented options={[{ value: "all", label: "Semua" }, { value: "error", label: "Error" }, { value: "approval", label: "Approval" }]} value={filter} onChange={setFilter} />
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
       {data && shown.length === 0 ? <EmptyState title="Belum ada log" /> : null}
       {shown.map((log) => <LogItem key={log.id} log={log} />)}
     </Screen>

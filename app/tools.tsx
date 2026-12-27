@@ -10,7 +10,7 @@ import { toolsApi } from "../src/shared/api";
 import { permissionOptions, toolCategories, toolPermissionSections } from "../src/shared/tool-labels";
 import type { RiskLevel, Tool, ToolPermission } from "../src/shared/types";
 import { space, useTheme } from "../src/theme";
-import { Badge, Card, EmptyState, ListRow, Notice, Row, Screen, SearchField, Segmented, Text } from "../src/ui";
+import { Badge, Card, EmptyState, ListRow, Notice, Row, Screen, SearchField, Segmented, Text, SkeletonList } from "../src/ui";
 import { Picker } from "../src/ui/Picker";
 
 
@@ -22,7 +22,7 @@ export default function ToolsScreen() {
   const [query, setQuery] = useState("");
   const [risk, setRisk] = useState<"all" | RiskLevel>("all");
   const [mode, setMode] = useState<View_>("tools");
-  const { data, error, refreshing, refresh, setData } = useResource(() => toolsApi.list(), [instanceId]);
+  const { data, error, loading, refreshing, refresh, setData } = useResource(() => toolsApi.list(), [instanceId]);
 
   const replace = (tool: Tool) => setData((list) => (list ?? []).map((x) => (x.name === tool.name ? tool : x)));
   const grouped = useMemo(() => {
@@ -37,6 +37,7 @@ export default function ToolsScreen() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       <Segmented options={[{ value: "tools", label: "Tool" }, { value: "sections", label: "Kebijakan default" }]} value={mode} onChange={setMode} />
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
 
       {mode === "sections" ? (
         toolPermissionSections.map((s) => (

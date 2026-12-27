@@ -44,16 +44,26 @@ Untuk iOS, pakai EAS Build (`bun x eas build -p ios`) karena build lokal butuh M
 
 ## Fitur
 
-Sama dengan console web: Overview, Approvals (badge di tab), Tools (exposure, izin,
-rule kustom, kebijakan default, whitelist sudo di `sudo_exec`), Upstream MCP, Akun
-browser, Logs, Files (+ editor, diff git, pratinjau gambar, unduh), Favorites,
-Proyek (ringkasan, todo, catatan, aktivitas, dokumen repo, skill per proyek,
-AGENTS.md), Skill (temukan, impor, unggah .zip/.skill, buat, edit SKILL.md),
-Terminal, Tunnels, Processes, Remote Desktop, dan Profil.
+Sama dengan console web: Overview (dengan approval yang menunggu), Approvals,
+Tools (exposure, izin, rule kustom, kebijakan default, whitelist sudo di `sudo_exec`),
+Upstream MCP, Akun browser, Logs, Files (gaya iOS Files, + diff git, pratinjau gambar,
+unduh), Favorites, Proyek, Skill, Terminal, Tunnels, Processes, Remote Desktop, dan Profil.
+
+- Editor bergaya VS Code: activity bar (Explorer, Search, Source Control, Terminal),
+  tab, breadcrumb, status bar, warna Dark+/Light+, dan mode Vim (`@replit/codemirror-vim`,
+  `:w`/`:q`/`:wq`/`:wa`/`:qa`, `jk`/`jj` untuk Esc, key bar dan daftar shortcut).
+- Approval baru muncul sebagai modal di halaman mana pun, plus lonceng notifikasi.
+- Notifikasi approval saat app ditutup (Android): `modules/approval-watcher` adalah
+  foreground service yang memantau `/api/approvals` dan menampilkan notifikasi dengan
+  tombol Izinkan/Tolak. Token disimpan terenkripsi dengan kunci Android Keystore.
+  Aktifkan di Lainnya → Pengaturan → Notifikasi approval.
+- Editor, Terminal, dan Files tampil layar penuh (tanpa tab bar bawah).
 
 Catatan:
 - Terminal: websocket dibuka dari sisi native (bisa mengirim header token), xterm.js
-  di WebView hanya untuk tampilan, dan ketikan lewat input native di bawahnya.
+  di WebView untuk tampilan, dan ketikan lewat input native tersembunyi (ketuk layar
+  terminal untuk mengetik). Font: MesloLGS Nerd Font Mono v3 (Apache-2.0) di
+  `assets/fonts/`, dibundel lewat plugin `expo-font`.
   xterm dibundel ke app (`src/terminal/xterm-assets.ts`), jadi tidak butuh internet.
 - Remote Desktop: viewer dibuka lewat URL tailnet milik TailRemote, karena proxy
   viewer di runtime butuh header token di setiap request.

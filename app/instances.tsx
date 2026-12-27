@@ -1,12 +1,12 @@
 import { router } from "expo-router";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react-native";
+import { Check, Pencil, Plus, Server, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { useSession, type Instance } from "../src/session/SessionProvider";
 import { request } from "../src/shared/http";
 import { storage } from "../src/session/storage";
 import { space, useTheme } from "../src/theme";
-import { Badge, Button, Card, Row, Screen, Text } from "../src/ui";
+import { Badge, Button, Card, IconTile, Row, Screen, Text } from "../src/ui";
 
 type Health = "checking" | "online" | "offline" | "unauthorized";
 
@@ -45,22 +45,23 @@ function InstanceRow({ instance }: { instance: Instance }) {
       { text: "Hapus", style: "destructive", onPress: () => void removeInstance(instance.id) },
     ]);
   return (
-    <Pressable onPress={() => { void selectInstance(instance.id); router.back(); }}>
-      <Card>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Row style={{ flexShrink: 1 }}>
-            {instance.id === instanceId ? <Check size={18} color={t.accent} /> : null}
-            <Text weight="600" numberOfLines={1}>{instance.name}</Text>
+    <Card onPress={() => { void selectInstance(instance.id); router.back(); }} style={instance.id === instanceId ? { borderColor: t.accent } : undefined}>
+      <Row style={{ gap: space(3) }}>
+        <IconTile tone={instance.id === instanceId ? "accent" : "default"} size={40}><Server size={19} color={instance.id === instanceId ? t.accent : t.fgMuted} /></IconTile>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Row style={{ gap: space(2) }}>
+            <Text weight="600" numberOfLines={1} style={{ flexShrink: 1 }}>{instance.name}</Text>
+            {instance.id === instanceId ? <Check size={16} color={t.accent} /> : null}
           </Row>
-          <Row style={{ gap: space(4) }}>
-            <Pressable hitSlop={10} onPress={() => router.push({ pathname: "/instance-form", params: { id: instance.id } })}><Pencil size={18} color={t.fgSubtle} /></Pressable>
-            <Pressable hitSlop={10} onPress={confirmRemove}><Trash2 size={18} color={t.fgSubtle} /></Pressable>
-          </Row>
+          <Text size="xs" tone="subtle" numberOfLines={1}>{instance.baseUrl}</Text>
+        </View>
+        <Row style={{ gap: space(4) }}>
+          <Pressable accessibilityLabel={"Ubah " + instance.name} hitSlop={10} onPress={() => router.push({ pathname: "/instance-form", params: { id: instance.id } })}><Pencil size={17} color={t.fgSubtle} /></Pressable>
+          <Pressable accessibilityLabel={"Hapus " + instance.name} hitSlop={10} onPress={confirmRemove}><Trash2 size={17} color={t.fgSubtle} /></Pressable>
         </Row>
-        <Text size="sm" tone="subtle" numberOfLines={1}>{instance.baseUrl}</Text>
-        <Badge label={healthBadge[health].label} tone={healthBadge[health].tone} />
-      </Card>
-    </Pressable>
+      </Row>
+      <Badge dot label={healthBadge[health].label} tone={healthBadge[health].tone} />
+    </Card>
   );
 }
 

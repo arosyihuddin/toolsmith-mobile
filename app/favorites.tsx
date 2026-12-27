@@ -59,7 +59,7 @@ export default function FavoritesScreen() {
       {data?.recents.length ? (
         <Card>
           {data.recents.map((r, i) => (
-            <ListRow key={r.path} first={i === 0} icon={<Folder size={18} color={t.accent} />} title={r.name} subtitle={`${displayPath(r.path)} · ${timeAgo(r.openedAt)}`} onPress={() => router.push({ pathname: "/code", params: { root: r.path } })} />
+            <ListRow key={r.path} first={i === 0} icon={<Folder size={18} color={t.accent} />} title={r.name} subtitle={`${displayPath(r.path)} · ${timeAgo(r.openedAt)}`} onPress={() => router.navigate({ pathname: "/code", params: { root: r.path } })} />
           ))}
         </Card>
       ) : <EmptyState title="Belum ada proyek yang dibuka" body="Folder yang dibuka di Editor muncul di sini." />}

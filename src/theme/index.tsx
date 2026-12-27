@@ -32,6 +32,8 @@ function palette(dark: boolean) {
     fgSubtle: dark ? rgb(156, 156, 156) : rgb(115, 115, 115),
     fgFaint: dark ? rgb(117, 117, 117) : rgb(163, 163, 163),
     accent: rgb(accent[0], accent[1], accent[2]),
+    accentTint: tint(accent),
+    accentSoft: rgba(accent[0], accent[1], accent[2], dark ? 0.28 : 0.18),
     accentFg: rgb(255, 255, 255),
     success: rgb(success[0], success[1], success[2]),
     successTint: tint(success),
@@ -45,9 +47,21 @@ function palette(dark: boolean) {
 }
 
 export type Theme = ReturnType<typeof palette>;
-export const radius = { sm: 6, md: 8, lg: 12 } as const;
+/** Rounded, roomy shapes for touch: controls 12, cards 16, sheets/bars 22. */
+export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 export const space = (n: number) => n * 4;
-export const font = { xs: 12, sm: 13, md: 15, lg: 17, xl: 22 } as const;
+export const font = { xs: 12, sm: 13, md: 15, lg: 17, xl: 22, title: 30 } as const;
+
+/** Soft elevation for floating chrome (tab bar, sheets). Cards stay flat, like the console. */
+export function elevation(t: Theme, level: 1 | 2 = 1) {
+  return {
+    shadowColor: "#000",
+    shadowOpacity: t.dark ? 0.45 : level === 2 ? 0.14 : 0.08,
+    shadowRadius: level === 2 ? 24 : 12,
+    shadowOffset: { width: 0, height: level === 2 ? 10 : 4 },
+    elevation: level === 2 ? 12 : 4,
+  };
+}
 
 const ThemeContext = createContext<Theme>(palette(false));
 

@@ -6,7 +6,7 @@ import { attempt, timeAgo } from "../src/lib/format";
 import { useSession } from "../src/session/SessionProvider";
 import { tunnelsApi, type TunnelInfo } from "../src/shared/api";
 import { useTheme } from "../src/theme";
-import { Badge, Button, Card, EmptyState, Field, Mono, Notice, Row, Screen, Text } from "../src/ui";
+import { Badge, Button, Card, EmptyState, Field, Mono, Notice, Row, Screen, Text, SkeletonList } from "../src/ui";
 
 const tone = (s: TunnelInfo["status"]) => (s === "active" ? "success" : s === "error" ? "danger" : s === "starting" || s === "stopping" ? "warning" : "default");
 
@@ -37,7 +37,7 @@ export default function TunnelsScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
   const status = useResource(() => tunnelsApi.status(), [instanceId]);
-  const { data, error, refreshing, refresh, reload } = useResource(() => tunnelsApi.list(), [instanceId], { intervalMs: 5000 });
+  const { data, error, loading, refreshing, refresh, reload } = useResource(() => tunnelsApi.list(), [instanceId], { intervalMs: 5000 });
   const [target, setTarget] = useState("http://localhost:3000");
   const [busy, setBusy] = useState(false);
   const available = status.data ? status.data.installed && status.data.available !== false : true;
@@ -45,6 +45,7 @@ export default function TunnelsScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
       {status.data && !available ? <Notice tone="warning" text={status.data.reason ?? "cloudflared belum terpasang di runtime."} /> : null}
       <Card>
         <Text weight="600">Cloudflare Quick Tunnel</Text>

@@ -1,11 +1,15 @@
+import { ApprovalWatcherSync } from "../src/approvals/BackgroundApprovals";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "../src/session/SessionProvider";
 import { ThemeProvider, useTheme } from "../src/theme";
+import { ApprovalsProvider } from "../src/approvals/ApprovalsProvider";
+import { GlobalApprovalModal } from "../src/approvals/ApprovalViews";
 import { Loading } from "../src/ui";
 
 const TITLES: Record<string, string> = {
+  approvals: "Approvals",
   logs: "Logs",
   tools: "Tools",
   "upstream/index": "Upstream MCP",
@@ -22,7 +26,6 @@ const TITLES: Record<string, string> = {
   processes: "Processes",
   editor: "File",
   favorites: "Favorites",
-  code: "Editor",
   profile: "Profil",
 };
 
@@ -30,7 +33,7 @@ function RootStack() {
   const { phase } = useSession();
   const t = useTheme();
   if (phase === "loading") return <Loading />;
-  const header = { headerShown: true, headerStyle: { backgroundColor: t.canvas }, headerShadowVisible: false, headerTintColor: t.fg, headerTitleStyle: { fontWeight: "600" as const } };
+  const header = { headerShown: true, headerStyle: { backgroundColor: t.surface }, headerShadowVisible: false, headerTintColor: t.fg, headerTitleStyle: { fontWeight: "600" as const, fontSize: 17 }, headerBackButtonDisplayMode: "minimal" as const };
   const modal = { ...header, presentation: "modal" as const, headerStyle: { backgroundColor: t.surfaceRaised } };
   return (
     <>
@@ -52,6 +55,8 @@ function RootStack() {
           <Stack.Screen name="setup" />
         </Stack.Protected>
       </Stack>
+      {phase === "ready" ? <GlobalApprovalModal /> : null}
+          {phase === "ready" ? <ApprovalWatcherSync /> : null}
     </>
   );
 }
@@ -61,7 +66,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <SessionProvider>
-          <RootStack />
+          <ApprovalsProvider>
+            <RootStack />
+          </ApprovalsProvider>
         </SessionProvider>
       </ThemeProvider>
     </SafeAreaProvider>

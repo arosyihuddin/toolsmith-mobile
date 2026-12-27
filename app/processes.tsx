@@ -5,7 +5,7 @@ import { attempt, bytes, timeAgo } from "../src/lib/format";
 import { useSession } from "../src/session/SessionProvider";
 import { processesApi, type ManagedProcess } from "../src/shared/api";
 import { useTheme } from "../src/theme";
-import { Badge, Button, Card, EmptyState, Notice, Row, Screen, Segmented, Text } from "../src/ui";
+import { Badge, Button, Card, EmptyState, Notice, Row, Screen, Segmented, Text, SkeletonList } from "../src/ui";
 
 const tone = (s: ManagedProcess["status"]) => (s === "running" ? "success" : s === "failed" ? "danger" : s === "stopping" ? "warning" : "default");
 
@@ -13,7 +13,7 @@ export default function ProcessesScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
   const [filter, setFilter] = useState<"running" | "all">("running");
-  const { data, error, refreshing, refresh, reload } = useResource(() => processesApi.list(), [instanceId], { intervalMs: 5000 });
+  const { data, error, loading, refreshing, refresh, reload } = useResource(() => processesApi.list(), [instanceId], { intervalMs: 5000 });
   const shown = useMemo(() => (data ?? []).filter((p) => filter === "all" || p.status === "running" || p.status === "stopping"), [data, filter]);
 
   const stop = (p: ManagedProcess) => Alert.alert("Hentikan proses?", `${p.label} (PID ${p.pid})`, [
@@ -25,6 +25,7 @@ export default function ProcessesScreen() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       <Segmented value={filter} onChange={setFilter} options={[{ value: "running", label: "Berjalan" }, { value: "all", label: "Semua" }]} />
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
       {data && shown.length === 0 ? <EmptyState title="Tidak ada proses" body="Proses yang dijalankan Toolsmith (bash, terminal, tunnel) muncul di sini." /> : null}
       {shown.map((p) => (
         <Card key={p.id}>

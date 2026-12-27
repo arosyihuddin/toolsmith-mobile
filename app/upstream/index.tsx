@@ -7,17 +7,18 @@ import { useSession } from "../../src/session/SessionProvider";
 import { upstreamApi } from "../../src/shared/api";
 import { upstreamTone } from "../../src/lib/tools";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, EmptyState, ListRow, Notice, Screen } from "../../src/ui";
+import { Badge, Button, Card, EmptyState, ListRow, Notice, Screen, SkeletonList } from "../../src/ui";
 
 
 export default function UpstreamScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
-  const { data, error, refreshing, refresh, setData } = useResource(() => upstreamApi.list(), [instanceId], { intervalMs: 15000 });
+  const { data, error, loading, refreshing, refresh, setData } = useResource(() => upstreamApi.list(), [instanceId], { intervalMs: 15000 });
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       {error ? <Notice text={error} /> : null}
+      {loading && !data ? <SkeletonList /> : null}
       {data && data.length === 0 ? <EmptyState title="Belum ada upstream MCP" body="Hubungkan server MCP lain agar tool-nya tersedia lewat Toolsmith." /> : null}
       {data?.length ? (
         <Card>
