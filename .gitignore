@@ -13,3 +13,7 @@ web-build/
 *.mobileprovision
 .env*.local
 expo-env.d.ts
+
+# Gradle output of local native modules
+modules/*/android/build/
+modules/*/android/.gradle/

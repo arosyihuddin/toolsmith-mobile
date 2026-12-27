@@ -1,9 +1,0 @@
-dev.toolsmith.approvalwatcher.approval-watcher-pngs-0 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/generated/res/pngs/release
-dev.toolsmith.approvalwatcher.approval-watcher-updated_navigation_xml-1 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/generated/updated_navigation_xml/release
-dev.toolsmith.approvalwatcher.approval-watcher-mergeReleaseResources-2 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
-dev.toolsmith.approvalwatcher.approval-watcher-mergeReleaseResources-3 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
-dev.toolsmith.approvalwatcher.approval-watcher-release-4 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/intermediates/merged_res/release/mergeReleaseResources
-dev.toolsmith.approvalwatcher.approval-watcher-release-5 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/build/intermediates/packaged_res/release/packageReleaseResources
-dev.toolsmith.approvalwatcher.approval-watcher-main-6 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/res
-dev.toolsmith.approvalwatcher.approval-watcher-release-7 /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/release/res
-gradleHome-0 /home/era/.gradle

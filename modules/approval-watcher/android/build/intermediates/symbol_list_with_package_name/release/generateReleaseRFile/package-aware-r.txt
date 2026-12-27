@@ -1,2 +1,0 @@
-dev.toolsmith.approvalwatcher
-drawable tsm_ic_approval
