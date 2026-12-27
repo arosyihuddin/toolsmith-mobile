@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="/home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android"
+    name=":approval-watcher"
+    type="LIBRARY"
+    maven="dev.toolsmith:approval-watcher:1.0.0"
+    agpVersion="9.2.1"
+    buildFolder="build"
+    bootClassPath="/home/era/Android/Sdk/platforms/android-37.0/android.jar:/home/era/Android/Sdk/build-tools/36.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-37.0"
+    neverShrinking="true"
+    highlightGradualR8Api="false">
+  <lintOptions
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>

@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "dev.toolsmith.approvalwatcher.approval-watcher-release-9:/layout/ime_secondary_split_test_activity.xml",
+        "source": "dev.toolsmith.approvalwatcher.approval-watcher-core-1.13.1-0:/layout/ime_secondary_split_test_activity.xml"
+    },
+    {
+        "merged": "dev.toolsmith.approvalwatcher.approval-watcher-release-9:/layout/notification_template_part_chronometer.xml",
+        "source": "dev.toolsmith.approvalwatcher.approval-watcher-core-1.13.1-0:/layout/notification_template_part_chronometer.xml"
+    },
+    {
+        "merged": "dev.toolsmith.approvalwatcher.approval-watcher-release-9:/layout/ime_base_split_test_activity.xml",
+        "source": "dev.toolsmith.approvalwatcher.approval-watcher-core-1.13.1-0:/layout/ime_base_split_test_activity.xml"
+    },
+    {
+        "merged": "dev.toolsmith.approvalwatcher.approval-watcher-release-9:/layout/notification_template_part_time.xml",
+        "source": "dev.toolsmith.approvalwatcher.approval-watcher-core-1.13.1-0:/layout/notification_template_part_time.xml"
+    },
+    {
+        "merged": "dev.toolsmith.approvalwatcher.approval-watcher-release-9:/layout/custom_dialog.xml",
+        "source": "dev.toolsmith.approvalwatcher.approval-watcher-core-1.13.1-0:/layout/custom_dialog.xml"
+    }
+]

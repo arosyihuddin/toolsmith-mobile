@@ -1,0 +1,78 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:1:1-26:12
+INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:1:1-26:12
+	package
+		INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:2:3-65
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:2:20-62
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:3:3-75
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:3:20-72
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:4:3-75
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:4:20-72
+uses-permission#android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:5:3-87
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:5:20-84
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:6:3-79
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:6:20-76
+uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:7:3-93
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:7:20-90
+application
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:9:3-25:17
+service#dev.toolsmith.approvalwatcher.ApprovalWatcherService
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:10:5-17:15
+	android:exported
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:12:7-31
+	android:foregroundServiceType
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:13:7-49
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:11:7-45
+property#android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:14:7-16:128
+	android:value
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:16:9-125
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:15:9-68
+receiver#dev.toolsmith.approvalwatcher.ApprovalActionReceiver
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:18:5-81
+	android:exported
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:18:54-78
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:18:15-53
+receiver#dev.toolsmith.approvalwatcher.BootReceiver
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:19:5-24:16
+	android:exported
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:19:44-68
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:19:15-43
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.MY_PACKAGE_REPLACED
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:20:7-23:23
+action#android.intent.action.BOOT_COMPLETED
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:21:9-71
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:21:17-68
+action#android.intent.action.MY_PACKAGE_REPLACED
+ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:22:9-76
+	android:name
+		ADDED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml:22:17-73
+uses-sdk
+INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml
+INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/era/Documents/Rosik/toolsmith/toolsmith-mobile/modules/approval-watcher/android/src/main/AndroidManifest.xml
