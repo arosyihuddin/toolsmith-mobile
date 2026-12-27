@@ -1,7 +1,15 @@
 /**
- * Full-screen TailRemote viewer inside the app. TailRemote serves its own
- * viewer on the tailnet (e.g. https://era.<tailnet>.ts.net:7443), so the
- * WebView loads it directly; links to other origins open in the browser.
+ * Full-screen TailRemote viewer inside the app.
+ *
+ * The viewer goes through the Toolsmith runtime, like in the web console,
+ * so the phone does not need Tailscale: the app asks the runtime for a
+ * one-time ticket (with the API token), and the WebView opens
+ * /api/remote-desktop/view/?ticket=..., which the runtime exchanges for a
+ * viewer-only cookie. The API token never enters the WebView.
+ *
+ * Runtimes older than Toolsmith MCP 0.9.3 have no tickets; then the app
+ * falls back to TailRemote's own tailnet address, which needs Tailscale.
+ * Links to other origins open in the browser.
  */
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -15,6 +23,7 @@ import { WebView, type WebViewProps } from "react-native-webview";
 import { useResource } from "../src/hooks/useResource";
 import { ONE_FINGER_SCROLL_JS } from "../src/remote/one-finger-scroll";
 import { remoteDesktopApi } from "../src/shared/api";
+import { runtimeUrl } from "../src/shared/runtime-url";
 import { space } from "../src/theme";
 import { Button, Notice, Text } from "../src/ui";
 
@@ -26,10 +35,32 @@ const SCROLL_PREF = "toolsmith.remoteOneFingerScroll";
 
 const hostOf = (url: string) => /^https?:\/\/([^/?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? "";
 
+type Viewer = { uri: string; viaRuntime: boolean };
+
+/** Where the WebView opens the viewer: the runtime proxy with a fresh ticket, or the tailnet address on older runtimes. */
+async function openViewer(): Promise<Viewer> {
+  const status = await remoteDesktopApi.status();
+  if (status.supported === false) {
+    throw new Error(`TailRemote ${status.version || "versi tidak dikenal"} terlalu lama. Perbarui ke ${status.minVersion ?? "2.5.1"} atau lebih baru di komputer runtime.`);
+  }
+  if (!status.running) throw new Error("TailRemote tidak berjalan. Jalankan dari layar Remote Desktop.");
+  try {
+    const ticket = await remoteDesktopApi.viewTicket();
+    return { uri: runtimeUrl(ticket.path), viaRuntime: true };
+  } catch (error) {
+    // Older runtimes answer 404 here: use TailRemote's tailnet address instead.
+    if ((error as { status?: number } | null)?.status !== 404) throw error;
+    if (!status.url) throw new Error("Runtime ini belum bisa meneruskan viewer, dan TailRemote tidak punya alamat tailnet.");
+    return { uri: status.url, viaRuntime: false };
+  }
+}
+
 export default function RemoteViewerScreen() {
-  // The viewer URL comes from the runtime, not from route params, so it is always the real TailRemote origin.
-  const status = useResource(() => remoteDesktopApi.status(), []);
-  const url = status.data?.url ?? "";
+  // The viewer address comes from the runtime, not from route params.
+  const status = useResource(openViewer, []);
+  const url = status.data?.uri ?? "";
+  const viaRuntime = status.data?.viaRuntime ?? true;
+  const renewed = useRef(false);
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +95,7 @@ export default function RemoteViewerScreen() {
       ) : !url || !prefLoaded ? null : error ? (
         <View style={{ flex: 1, justifyContent: "center", padding: space(6), gap: space(3) }}>
           <Notice text={error} />
-          <Button title="Coba lagi" variant="primary" onPress={() => { setError(null); setLoading(true); web.current?.reload(); }} />
+          <Button title="Coba lagi" variant="primary" onPress={() => { setError(null); setLoading(true); renewed.current = false; status.refresh(); }} />
           <Button title="Tutup" onPress={() => router.back()} />
         </View>
       ) : (
@@ -85,8 +116,20 @@ export default function RemoteViewerScreen() {
           overScrollMode="never"
           bounces={false}
           onLoadEnd={() => setLoading(false)}
-          onError={(e) => setError(`Viewer tidak bisa dibuka (${e.nativeEvent.description}). Pastikan Tailscale di HP aktif dan TailRemote berjalan.`)}
-          onHttpError={(e) => { if (e.nativeEvent.statusCode >= 500) setError(`TailRemote membalas HTTP ${e.nativeEvent.statusCode}.`); }}
+          onError={(e) => setError(viaRuntime
+            ? `Viewer tidak bisa dibuka (${e.nativeEvent.description}). Pastikan HP terhubung ke internet dan server Toolsmith bisa dijangkau.`
+            : `Viewer tidak bisa dibuka (${e.nativeEvent.description}). Pastikan Tailscale di HP aktif dan TailRemote berjalan.`)}
+          onHttpError={(e) => {
+            const code = e.nativeEvent.statusCode;
+            // The viewer session ended (expired, or the runtime restarted): get a new ticket once.
+            if (viaRuntime && (code === 401 || code === 403) && !renewed.current) {
+              renewed.current = true;
+              setLoading(true);
+              status.refresh();
+              return;
+            }
+            if (code >= 500 || code === 401 || code === 403) setError(`Viewer membalas HTTP ${code}.`);
+          }}
           onShouldStartLoadWithRequest={(req) => {
             if (!/^https?:/i.test(req.url) || hostOf(req.url) === host) return true;
             void Linking.openURL(req.url);

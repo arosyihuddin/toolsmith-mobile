@@ -10,9 +10,9 @@ import { radius, space, useTheme } from "../../src/theme";
 import { Badge, Button, Card, IconTile, ListRow, Notice, Row, Screen, SectionTitle, Skeleton, Text } from "../../src/ui";
 
 /**
- * Status and start/stop for TailRemote. The web console embeds the viewer via
- * the runtime proxy, which needs the token on every request (a WebView cannot
- * do that), so the app shows TailRemote's own tailnet viewer (app/remote-viewer).
+ * Status and start/stop for TailRemote. "Lihat layar" opens the viewer through
+ * the Toolsmith runtime (app/remote-viewer), so Tailscale on the phone is not
+ * needed; runtimes older than Toolsmith MCP 0.9.3 fall back to the tailnet address.
  */
 function Detail({ label, value, first }: { label: string; value: string; first?: boolean }) {
   return <ListRow first={first} title={label} trailing={<Text size="sm" tone="subtle" numberOfLines={1} style={{ maxWidth: "60%", textAlign: "right" }}>{value}</Text>} />;
@@ -43,6 +43,9 @@ export default function RemoteDesktopScreen() {
         <>
           {!data.installed ? <Notice tone="warning" text="TailRemote belum terpasang di komputer runtime." /> : null}
           {data.error ? <Notice text={data.error} /> : null}
+          {data.installed && data.supported === false ? (
+            <Notice tone="warning" text={`TailRemote ${data.version || "versi tidak dikenal"} terlalu lama. Perbarui ke ${data.minVersion ?? "2.5.1"} atau lebih baru di komputer runtime.`} />
+          ) : null}
 
           <Card style={{ alignItems: "center", paddingVertical: space(7), gap: space(3) }}>
             <View style={{ width: 84, height: 84, borderRadius: 26, backgroundColor: data.running ? t.accentTint : t.surfaceHover, alignItems: "center", justifyContent: "center" }}>
@@ -56,7 +59,7 @@ export default function RemoteDesktopScreen() {
               </Row>
             </View>
             <View style={{ alignSelf: "stretch", gap: space(2.5), marginTop: space(3) }}>
-              {data.running && data.url ? (
+              {data.running && data.supported !== false ? (
                 <Button title="Lihat layar" variant="primary" icon={<MonitorPlay size={18} color={t.accentFg} />} onPress={() => router.push("/remote-viewer")} />
               ) : null}
               <Button
@@ -68,7 +71,7 @@ export default function RemoteDesktopScreen() {
                 onPress={toggle}
               />
             </View>
-            {data.running ? <Text size="xs" tone="faint" style={{ textAlign: "center" }}>Viewer dibuka lewat tailnet; Tailscale di HP harus aktif.</Text> : null}
+            {data.running ? <Text size="xs" tone="faint" style={{ textAlign: "center" }}>Viewer dibuka lewat server Toolsmith, jadi Tailscale di HP tidak diperlukan.</Text> : null}
           </Card>
 
           {data.displays.length > 1 ? (

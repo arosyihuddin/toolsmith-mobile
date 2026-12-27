@@ -68,8 +68,12 @@ Catatan:
   terminal untuk mengetik). Font: MesloLGS Nerd Font Mono v3 (Apache-2.0) di
   `assets/fonts/`, dibundel lewat plugin `expo-font`.
   xterm dibundel ke app (`src/terminal/xterm-assets.ts`), jadi tidak butuh internet.
-- Remote Desktop: viewer dibuka lewat URL tailnet milik TailRemote, karena proxy
-  viewer di runtime butuh header token di setiap request.
+- Remote Desktop: viewer dibuka lewat runtime Toolsmith, sama seperti di console,
+  jadi HP tidak perlu Tailscale. App meminta tiket sekali pakai ke runtime (dengan
+  token API), lalu WebView membuka viewer dengan tiket itu dan runtime menukarnya
+  dengan cookie khusus viewer; token tidak pernah masuk WebView. Butuh Toolsmith
+  MCP 0.9.3 dan TailRemote 2.5.1 atau lebih baru; runtime yang lebih lama memakai
+  alamat tailnet TailRemote (Tailscale di HP harus aktif).
 
 ## Logo
 
