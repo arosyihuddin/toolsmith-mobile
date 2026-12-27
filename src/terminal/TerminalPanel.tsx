@@ -13,7 +13,7 @@ import { useSession } from "../session/SessionProvider";
 import { terminalsApi, type TerminalScope } from "../shared/api";
 import { font, radius, space, useTheme } from "../theme";
 import { Button, EmptyState, Notice } from "../ui";
-import { TerminalView } from "./TerminalView";
+import { freshTerminals, TerminalView } from "./TerminalView";
 
 const lastActive = new Map<string, string>();
 
@@ -38,6 +38,7 @@ export function TerminalPanel({ scope, workspaceRoot, autoCreate, leading, flat 
     try {
       const name = workspaceRoot?.split("/").filter(Boolean).at(-1) || "Project";
       const term = await terminalsApi.create({ scope, ...(workspaceRoot ? { cwd: workspaceRoot, workspaceRoot, title: `${name} Terminal ${terminals.length + 1}` } : {}) });
+      freshTerminals.add(term.id);
       setData((list) => [term, ...(list ?? [])]);
       setActiveId(term.id);
     } finally { setCreating(false); }

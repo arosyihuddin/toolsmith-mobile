@@ -54,7 +54,10 @@ function __tsmStart(){
   // Typing still goes through the native input, so the xterm textarea never takes the keyboard.
   if(term.textarea){term.textarea.readOnly=true;term.textarea.setAttribute('inputmode','none');term.textarea.setAttribute('tabindex','-1');}
   var ctrl=false;
+  // Replies xterm makes while replaying old output must not reach the shell.
+  var replay=false;
   term.onData(function(d){
+    if(replay)return;
     if(ctrl&&d.length===1){var c=d.toUpperCase().charCodeAt(0);if(c>=64&&c<=95)d=String.fromCharCode(c-64);ctrl=false;post({type:'ctrl',on:false});}
     post({type:'input',data:d});
   });
@@ -63,7 +66,7 @@ function __tsmStart(){
   window.addEventListener('resize',refit);
   var onMsg=function(e){var m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.type==='write')term.write(m.data);
-    else if(m.type==='restore'){term.reset();term.write(m.data||'')}
+    else if(m.type==='restore'){replay=!m.answer;term.reset();term.write(m.data||'',function(){replay=false})}
     else if(m.type==='ctrl')ctrl=!!m.on;
     else if(m.type==='focus')term.focus();
     else if(m.type==='fit')refit();
@@ -98,6 +101,13 @@ const KEYS: { label: string; seq?: string; ctrl?: true }[] = [
   { label: "/", seq: "/" },
   { label: "-", seq: "-" },
 ];
+
+/**
+ * Sessions this app just created. Their first snapshot still holds the shell's
+ * start-up queries (fish waits 10 s for the DA1 reply), so those get answered;
+ * replays of older sessions do not.
+ */
+export const freshTerminals = new Set<string>();
 
 export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }) {
   const t = useTheme();
@@ -139,7 +149,7 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
       let payload: { type: string; data?: string; output?: string; message?: string; exitCode?: number; terminal?: { status?: string } };
       try { payload = JSON.parse(String(event.data)); } catch { return; }
       if (payload.type === "snapshot" && payload.terminal?.status === "exited") setStatus("exited");
-      if (payload.type === "snapshot") { queued.current = queued.current.filter((q) => (q as { type: string }).type !== "write" && (q as { type: string }).type !== "restore"); toWeb({ type: "restore", data: payload.output ?? "" }); }
+      if (payload.type === "snapshot") { queued.current = queued.current.filter((q) => (q as { type: string }).type !== "write" && (q as { type: string }).type !== "restore"); toWeb({ type: "restore", data: payload.output ?? "", answer: freshTerminals.delete(id) }); }
       else if (payload.type === "output" && payload.data) toWeb({ type: "write", data: payload.data });
       else if (payload.type === "exit") { setStatus("exited"); onExit?.(); }
       else if (payload.type === "error") setError(payload.message ?? payload.data ?? "Terminal error");
