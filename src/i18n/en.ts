@@ -925,10 +925,20 @@ export const EN: Record<string, string> = {
   "Pilih file": "Choose file",
   "Untuk stop atau restart service ini, namanya harus diketik ulang.": "To stop or restart this service, its name has to be typed again.",
   "Temukan skill yang sudah ada di komputer, unggah .zip/.skill, atau buat baru lewat tombol di atas.": "Find skills already on the computer, upload a .zip/.skill, or create one with the buttons above.",
+  // Server actions: built-in protected services
+  "Untuk stop atau restart service ini, namanya harus diketik ulang dulu.": "To stop or restart these services, their name must be typed back first.",
+  "Bawaan": "Built in",
+  "Tambahan": "Added by you",
+  "Nama bertanda * berlaku untuk semua service yang mengandung kata itu, mis. postgresql@16-main.": "Names marked * cover every service containing that word, e.g. postgresql@16-main.",
+  "Belum ada. Tambahkan service milikmu yang tidak boleh mati tanpa sengaja.": "None yet. Add your own services that must not be stopped by accident.",
+  "Tidak bisa diubah": "Cannot be changed",
+  "Service inti sistem dan Toolsmith sendiri tidak punya tombol aksi di console, supaya server tidak kehilangan akses.": "Core system services and Toolsmith itself have no action buttons in the console, so the server never loses access.",
+  "Sembunyikan daftar": "Hide list",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */
 export const EN_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^Lihat (\d+) service$/, "Show $1 services"],
   [/^(\d+) dtk lalu$/, "$1s ago"],
   [/^(\d+) mnt lalu$/, "$1m ago"],
   [/^(\d+) jam lalu$/, "$1h ago"],

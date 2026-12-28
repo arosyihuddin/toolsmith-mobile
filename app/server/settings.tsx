@@ -1,13 +1,13 @@
 /** What the app may do in Server Mode on this instance (console features/server/ServerActionsSettings.svelte). */
 import { router } from "expo-router";
-import { KeyRound, Plus, Power, ShieldCheck, X } from "lucide-react-native";
+import { Ban, KeyRound, Lock, Plus, Power, ShieldCheck, X } from "lucide-react-native";
 import { FormSheet } from "../../src/ui/FormSheet";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { serverError } from "../../src/lib/server";
 import { useSession } from "../../src/session/SessionProvider";
 import { errorMessage } from "../../src/shared/http";
-import { serverApi, type ServerActionSettings } from "../../src/shared/server";
+import { serverApi, type BuiltInRule, type ServerActionSettings } from "../../src/shared/server";
 import { fonts, radius, space, useTheme } from "../../src/theme";
 import { Button, Card, Field, IconTile, Notice, Row, Screen, SkeletonList, Switch, Text } from "../../src/ui";
 
@@ -18,6 +18,9 @@ export default function ServerSettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
+  const [showBlocked, setShowBlocked] = useState(false);
+  const ruleLabel = (rule: BuiltInRule) => (rule.match === "contains" ? `*${rule.name}*` : rule.name);
+  const chip = { borderRadius: radius.sm, borderWidth: 0.5, borderColor: t.line, paddingHorizontal: space(2), paddingVertical: 3 } as const;
   const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
@@ -74,9 +77,25 @@ export default function ServerSettingsScreen() {
               {tile(ShieldCheck)}
               <View style={{ flex: 1, gap: 2 }}>
                 <Text weight="500">Service dilindungi</Text>
-                <Text size="xs" tone="subtle">Untuk stop atau restart service ini, namanya harus diketik ulang. Database, Docker dan nginx sudah dilindungi tanpa perlu ditambahkan. Service inti sistem dan Toolsmith sendiri tidak bisa diubah sama sekali.</Text>
+                <Text size="xs" tone="subtle">Untuk stop atau restart service ini, namanya harus diketik ulang dulu.</Text>
               </View>
             </Row>
+            {settings.builtIn ? (
+              <View style={{ gap: space(1.5) }}>
+                <Text size="xs" tone="muted" weight="500">Bawaan</Text>
+                <Row style={{ flexWrap: "wrap", gap: space(1.5) }}>
+                  {settings.builtIn.protected.map((rule) => (
+                    <Row key={rule.name} style={{ ...chip, gap: 4, backgroundColor: t.surfaceActive }}>
+                      <Lock size={11} color={t.fgFaint} />
+                      <Text size="xs" tone="subtle" style={{ fontFamily: fonts.mono }}>{ruleLabel(rule)}</Text>
+                    </Row>
+                  ))}
+                </Row>
+                <Text size="xs" tone="faint">Nama bertanda * berlaku untuk semua service yang mengandung kata itu, mis. postgresql@16-main.</Text>
+              </View>
+            ) : null}
+            <Text size="xs" tone="muted" weight="500">Tambahan</Text>
+            {!settings.protected.length ? <Text size="xs" tone="subtle">Belum ada. Tambahkan service milikmu yang tidak boleh mati tanpa sengaja.</Text> : null}
             {settings.protected.length ? (
               <Row style={{ flexWrap: "wrap", gap: space(1.5) }}>
                 {settings.protected.map((name) => (
@@ -89,6 +108,27 @@ export default function ServerSettingsScreen() {
             ) : null}
             <Button title="Tambah" size="sm" icon={<Plus size={14} color={t.accent} />} disabled={saving} onPress={() => { setDraft(""); setAdding(true); }} />
           </Card>
+          {settings.builtIn ? (
+            <Card style={{ gap: space(3) }}>
+              <Row style={{ alignItems: "flex-start" }}>
+                {tile(Ban)}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text weight="500">Tidak bisa diubah</Text>
+                  <Text size="xs" tone="subtle">Service inti sistem dan Toolsmith sendiri tidak punya tombol aksi di console, supaya server tidak kehilangan akses.</Text>
+                </View>
+              </Row>
+              <Pressable accessibilityRole="button" onPress={() => setShowBlocked((v) => !v)}>
+                <Text size="xs" weight="500" style={{ color: t.accent }}>{showBlocked ? "Sembunyikan daftar" : `Lihat ${settings.builtIn.blocked.length} service`}</Text>
+              </Pressable>
+              {showBlocked ? (
+                <Row style={{ flexWrap: "wrap", gap: space(1.5) }}>
+                  {settings.builtIn.blocked.map((rule) => (
+                    <View key={rule.name} style={chip}><Text size="xs" tone="subtle" style={{ fontFamily: fonts.mono }}>{rule.name}</Text></View>
+                  ))}
+                </Row>
+              ) : null}
+            </Card>
+          ) : null}
         </>
       ) : null}
       <FormSheet visible={adding} title="Service dilindungi" onClose={() => setAdding(false)} confirmLabel="Tambah" confirmDisabled={!draft.trim()} busy={saving} onConfirm={addProtected}>
