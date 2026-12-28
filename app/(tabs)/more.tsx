@@ -5,6 +5,7 @@ import { Alert, Switch, View } from "react-native";
 import { useState } from "react";
 import { useI18n, type LangPref } from "../../src/i18n";
 import { useFullscreen } from "../../src/ui/fullscreen";
+import { useUpdateCheck } from "../../src/lib/updates";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { setBackgroundApprovals } from "../../src/approvals/BackgroundApprovals";
 import { useResource } from "../../src/hooks/useResource";
@@ -12,7 +13,7 @@ import { useSession } from "../../src/session/SessionProvider";
 import { profileApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import { space, useTheme } from "../../src/theme";
-import { Card, IconTile, ListRow, Row, Screen, Segmented, SectionTitle, Skeleton, Text } from "../../src/ui";
+import { Badge, Card, IconTile, ListRow, Row, Screen, Segmented, SectionTitle, Skeleton, Text } from "../../src/ui";
 
 type Tone = "accent" | "success" | "warning" | "info" | "default";
 type Item = { title: string; subtitle: string; href: Href; icon: typeof Plug; tone: Tone };
@@ -46,6 +47,7 @@ export default function MoreScreen() {
 
   const i18n = useI18n();
   const screen = useFullscreen();
+  const update = useUpdateCheck();
   const [bgApprovals, setBgApprovals] = useState(() => approvalWatcher.isEnabled());
   const toggleBgApprovals = async (value: boolean) => {
     setBgApprovals(value);
@@ -105,7 +107,7 @@ export default function MoreScreen() {
         ) : null}
       </Card>
       <Card style={{ paddingVertical: space(2) }}>
-        <ListRow first icon={<IconTile><Info size={18} color={t.fgMuted} /></IconTile>} title="Tentang" subtitle={`Toolsmith Mobile v${Constants.expoConfig?.version ?? "?"} · repositori, pembuat, lisensi`} onPress={() => router.push("/about")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
+        <ListRow first icon={<IconTile><Info size={18} color={t.fgMuted} /></IconTile>} title="Tentang" subtitle={update.info?.available ? `Versi baru tersedia: v${update.info.latest}` : `Toolsmith Mobile v${Constants.expoConfig?.version ?? "?"} · repositori, pembuat, lisensi`} onPress={() => router.push("/about")} trailing={<Row style={{ gap: space(2) }}>{update.info?.available ? <Badge label="Update" tone="success" /> : null}<ChevronRight size={17} color={t.fgFaint} /></Row>} />
       </Card>
     </Screen>
   );

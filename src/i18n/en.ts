@@ -691,6 +691,16 @@ export const EN: Record<string, string> = {
   "Dibaca dari folder proyek, hanya baca": "Read from the project folder, read-only",
   "Dukung di Ko-fi": "Support on Ko-fi",
   "Traktir kopi untuk pengembangan Toolsmith": "Buy a coffee to support Toolsmith development",
+  "Pembaruan": "Updates",
+  "Unduh APK": "Download APK",
+  "Lihat rilis": "View release",
+  "Periksa pembaruan": "Check for updates",
+  "Memeriksa…": "Checking\u2026",
+  "Cek rilis terbaru di GitHub": "Look for the latest release on GitHub",
+  "Setelah terunduh, buka file APK lalu pasang di atas versi ini. Data app tetap ada.": "Once downloaded, open the APK and install it over this version. Your app data is kept.",
+  "Tidak bisa menghubungi GitHub. Periksa koneksi internet HP.": "Could not reach GitHub. Check the phone's internet connection.",
+  "Batas pengecekan GitHub tercapai. Coba lagi nanti.": "GitHub's check limit was reached. Try again later.",
+  "Update": "Update",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */
@@ -768,4 +778,8 @@ export const EN_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^(\d+) selesai$/, "$1 done"],
   [/^Serah terima \((\d+)\)$/, "Handoffs ($1)"],
   [/^Versi ([\d.]+)(?: \(build (\d+)\))?$/, (_m: string, v: string, b?: string) => "Version " + v + (b ? " (build " + b + ")" : "")],
+  [/^Versi baru tersedia: v(.+)$/, "New version available: v$1"],
+  [/^Terpasang v(.+?)(?: · dirilis (.+))?$/, (_m: string, v: string, w?: string) => "Installed v" + v + (w ? " · released " + w.replace(/ dtk lalu$/, "s ago").replace(/ mnt lalu$/, "m ago").replace(/ jam lalu$/, "h ago").replace(/ hari lalu$/, " days ago") : "")],
+  [/^Sudah versi terbaru · diperiksa (.+)$/, (_m: string, w: string) => "Up to date · checked " + w.replace(/ dtk lalu$/, "s ago").replace(/ mnt lalu$/, "m ago").replace(/ jam lalu$/, "h ago").replace(/ hari lalu$/, " days ago")],
+  [/^GitHub membalas HTTP (\d+)\.$/, "GitHub answered HTTP $1."],
 ];
