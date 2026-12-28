@@ -1,19 +1,25 @@
 import { router } from "expo-router";
-import { Monitor, MonitorPlay, Play, Square } from "lucide-react-native";
-import { useState } from "react";
-import { RefreshControl, View } from "react-native";
+import { Monitor, MonitorPlay, Play, RotateCw, Square } from "lucide-react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState, RefreshControl, View } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt } from "../../src/lib/format";
+import { candidateAddresses, probeReach, type ReachKind, type ReachResult } from "../../src/lib/remoteReach";
 import { useSession } from "../../src/session/SessionProvider";
-import { remoteDesktopApi } from "../../src/shared/api";
+import { dashboardApi, remoteDesktopApi } from "../../src/shared/api";
 import { radius, space, useTheme } from "../../src/theme";
 import { Badge, Button, Card, IconTile, ListRow, Notice, Row, Screen, SectionTitle, Skeleton, Text } from "../../src/ui";
 
 /**
  * Status and start/stop for TailRemote. "Lihat layar" opens the viewer through
- * the Toolsmith runtime (app/remote-viewer), so Tailscale on the phone is not
- * needed; runtimes older than Toolsmith MCP 0.9.3 fall back to the tailnet address.
+ * the Toolsmith runtime (app/remote-viewer); runtimes older than Toolsmith MCP
+ * 0.9.3 fall back to the tailnet address. The video itself goes straight
+ * between the phone and the computer, so the screen first checks that the
+ * phone can reach one of the computer's addresses (src/lib/remoteReach).
  */
+const KIND_LABEL: Record<ReachKind, string> = { lan: "Wi-Fi/LAN", tailscale: "Tailscale", public: "IP publik" };
+
+type Reach = { state: "idle" | "checking" } | { state: "done"; result: ReachResult } | { state: "skipped" };
 function Detail({ label, value, first }: { label: string; value: string; first?: boolean }) {
   return <ListRow first={first} title={label} trailing={<Text size="sm" tone="subtle" numberOfLines={1} style={{ maxWidth: "60%", textAlign: "right" }}>{value}</Text>} />;
 }
@@ -28,6 +34,41 @@ export default function RemoteDesktopScreen() {
     try { setData(data?.running ? await remoteDesktopApi.stop() : await remoteDesktopApi.start()); } finally { setBusy(false); }
   });
   const primary = data?.displays.find((d) => d.primary) ?? data?.displays[0];
+
+  // Reachability of the computer from this phone, checked when the screen opens,
+  // when the app comes back to the front, and on demand.
+  const [reach, setReach] = useState<Reach>({ state: "idle" });
+  const run = useRef(0);
+  const port = data?.running && data.direct.enabled ? data.direct.port : null;
+  const check = useCallback(async () => {
+    if (!port) { setReach({ state: "skipped" }); return; }
+    const id = ++run.current;
+    setReach({ state: "checking" });
+    try {
+      const snap = await dashboardApi.snapshot();
+      const candidates = candidateAddresses(snap.host?.system ?? {});
+      // Older runtimes do not list addresses: nothing to test.
+      if (!candidates.length) { if (id === run.current) setReach({ state: "skipped" }); return; }
+      const result = await probeReach(candidates, port);
+      if (id === run.current) setReach({ state: "done", result });
+    } catch {
+      if (id === run.current) setReach({ state: "skipped" });
+    }
+  }, [port, instanceId]);
+  useEffect(() => { void check(); }, [check]);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => { if (s === "active") void check(); });
+    return () => sub.remove();
+  }, [check]);
+  const unreachable = reach.state === "done" && reach.result.reachable.length === 0;
+  const via = reach.state === "done" ? reach.result.reachable[0] : undefined;
+  const badge = !data?.running
+    ? { label: "TailRemote berhenti", tone: "default" as const }
+    : reach.state === "checking" || reach.state === "idle"
+      ? { label: "Mengecek jaringan…", tone: "default" as const }
+      : unreachable
+        ? { label: "Tidak terjangkau dari HP ini", tone: "warning" as const }
+        : { label: "Siap dihubungkan", tone: "success" as const };
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
@@ -54,13 +95,30 @@ export default function RemoteDesktopScreen() {
             <View style={{ alignItems: "center", gap: space(1.5) }}>
               <Text size="xl" weight="700">{primary?.name ? primary.name.split(" ").slice(0, 3).join(" ") : "Komputer"}</Text>
               <Row style={{ gap: space(2) }}>
-                <Badge dot label={data.running ? "Siap dihubungkan" : "TailRemote berhenti"} tone={data.running ? "success" : "default"} />
+                <Badge dot label={badge.label} tone={badge.tone} />
                 {primary?.detail ? <Text size="xs" tone="faint">{primary.detail}</Text> : null}
               </Row>
             </View>
+            {via ? <Text size="xs" tone="faint">{`Lewat ${KIND_LABEL[via.kind]} · ${via.address}`}</Text> : null}
+            {unreachable ? (
+              <View style={{ alignSelf: "stretch", marginTop: space(2) }}>
+                <Notice
+                  tone="warning"
+                  text="HP ini tidak bisa menjangkau komputer secara langsung, jadi video tidak akan tersambung. Aktifkan Tailscale di HP (atau sambungkan HP ke jaringan yang sama dengan komputer), lalu cek ulang."
+                />
+              </View>
+            ) : null}
             <View style={{ alignSelf: "stretch", gap: space(2.5), marginTop: space(3) }}>
               {data.running && data.supported !== false ? (
-                <Button title="Lihat layar" variant="primary" icon={<MonitorPlay size={18} color={t.accentFg} />} onPress={() => router.push("/remote-viewer")} />
+                <Button
+                  title="Lihat layar"
+                  variant={unreachable ? "secondary" : "primary"}
+                  icon={<MonitorPlay size={18} color={unreachable ? t.fg : t.accentFg} />}
+                  onPress={() => router.push("/remote-viewer")}
+                />
+              ) : null}
+              {data.running && (unreachable || reach.state === "checking") ? (
+                <Button title="Cek ulang" variant="ghost" icon={<RotateCw size={15} color={t.fgMuted} />} loading={reach.state === "checking"} onPress={() => void check()} />
               ) : null}
               <Button
                 title={data.running ? "Hentikan TailRemote" : "Jalankan TailRemote"}
@@ -71,7 +129,7 @@ export default function RemoteDesktopScreen() {
                 onPress={toggle}
               />
             </View>
-            {data.running ? <Text size="xs" tone="faint" style={{ textAlign: "center" }}>Viewer dibuka lewat server Toolsmith, jadi Tailscale di HP tidak diperlukan.</Text> : null}
+            {data.running ? <Text size="xs" tone="faint" style={{ textAlign: "center" }}>Halaman viewer dibuka lewat server Toolsmith, tapi videonya dikirim langsung dari komputer ke HP. Karena itu HP perlu satu jaringan dengan komputer, atau Tailscale aktif di HP.</Text> : null}
           </Card>
 
           {data.displays.length > 1 ? (
