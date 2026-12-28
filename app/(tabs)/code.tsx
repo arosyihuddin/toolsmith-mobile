@@ -203,7 +203,7 @@ export default function CodeScreen() {
     setOutput((o) => [...o.slice(-199), `[${ts}] ${line}`]);
   }, []);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const git = useResource(() => (root !== null ? workspaceApi.gitStatus(root) : Promise.resolve(null)), [instanceId, root], { intervalMs: 20000 });
+  const git = useResource(() => (root !== null ? workspaceApi.gitStatus(root) : Promise.resolve(null)), [instanceId, root], { intervalMs: 20000, watch: root !== null ? { topic: "/api/workspace/git-status?path=" + encodeURIComponent(root) } : undefined });
 
   const scheduleSessionSave = useCallback((forRoot: string, nextTabs: Tab[], nextActive: string) => {
     clearTimeout(saveTimer.current);

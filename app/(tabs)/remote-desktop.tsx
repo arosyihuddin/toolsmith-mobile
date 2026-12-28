@@ -21,7 +21,7 @@ function Detail({ label, value, first }: { label: string; value: string; first?:
 export default function RemoteDesktopScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
-  const { data, error, loading, refreshing, refresh, setData } = useResource(() => remoteDesktopApi.status(), [instanceId], { intervalMs: 10000 });
+  const { data, error, loading, refreshing, refresh, setData } = useResource(() => remoteDesktopApi.status(), [instanceId], { intervalMs: 10000, watch: { topic: "/api/remote-desktop", select: (raw) => (raw as { remoteDesktop: Awaited<ReturnType<typeof remoteDesktopApi.status>> }).remoteDesktop } });
   const [busy, setBusy] = useState(false);
   const toggle = () => void attempt(async () => {
     setBusy(true);

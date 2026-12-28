@@ -58,7 +58,7 @@ export default function LogsScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<View>("calls");
   const [tick, setTick] = useState(0);
-  const { data, error, loading, refreshing, refresh } = useResource(async (): Promise<ToolCallLog[] | null> => (view === "calls" ? logsApi.list(300) : null), [instanceId, view], { intervalMs: view === "calls" ? 10000 : undefined });
+  const { data, error, loading, refreshing, refresh } = useResource(async (): Promise<ToolCallLog[] | null> => (view === "calls" ? logsApi.list(300) : null), [instanceId, view], { intervalMs: view === "calls" ? 10000 : undefined, watch: view === "calls" ? { topic: "/api/logs?limit=300" } : undefined });
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

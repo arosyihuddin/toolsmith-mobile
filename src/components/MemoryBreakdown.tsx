@@ -5,7 +5,8 @@
  */
 import { Square } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, View } from "react-native";
+import { useWatch } from "../hooks/useResource";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { formatBytes } from "../lib/server";
 import { useSession } from "../session/SessionProvider";
 import { processesApi, type CgroupProcess, type MemoryBreakdown as Breakdown } from "../shared/api";
@@ -30,10 +31,7 @@ export function MemoryBreakdown() {
     }
   }, []);
   useEffect(() => { setData(null); void load(); }, [instanceId, load]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active" && !asking.current) void load(); }, 15000);
-    return () => clearInterval(timer);
-  }, [load]);
+  useWatch("/api/processes/memory", (raw) => setData(raw as NonNullable<typeof data>), () => { if (!asking.current) void load(); }, 15000);
 
   if (data && !data.supported) return null;
   if (!data && !error) return <Card><Skeleton height={14} width="50%" /><Skeleton height={8} /><Skeleton height={12} width="70%" /></Card>;

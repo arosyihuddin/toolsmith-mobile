@@ -2,10 +2,10 @@
 import { router } from "expo-router";
 import { Boxes, Cable, CalendarClock, ChevronRight, Cpu, HardDrive, ScrollText, ShieldHalf } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppState, RefreshControl, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { Bar, CellGrid, gib, RuntimePanel, SectionHead, Spark, StoragePanel, SystemPanel, type Sample } from "../../src/components/HostPanels";
 import { StatusDot } from "../../src/components/server/StatusDot";
-import { useResource } from "../../src/hooks/useResource";
+import { useResource, useWatch } from "../../src/hooks/useResource";
 import { formatBytes, sourceMeta, statusMeta } from "../../src/lib/server";
 import { useSession } from "../../src/session/SessionProvider";
 import { dashboardApi } from "../../src/shared/api";
@@ -44,7 +44,7 @@ function TopList({ title, rows, value, bar }: { title: string; rows: ServerServi
 export default function ResourcesScreen({ home = false }: { home?: boolean }) {
   const t = useTheme();
   const { instanceId } = useSession();
-  const dash = useResource(() => dashboardApi.snapshot(), [instanceId], { intervalMs: 5000 });
+  const dash = useResource(() => dashboardApi.snapshot(), [instanceId], { intervalMs: 5000, watch: { topic: "/api/dashboard", select: (raw) => raw as Awaited<ReturnType<typeof dashboardApi.snapshot>> } });
   const [services, setServices] = useState<ServerService[]>([]);
   const [history, setHistory] = useState<Sample[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,10 +53,8 @@ export default function ResourcesScreen({ home = false }: { home?: boolean }) {
     try { setServices((await serverApi.overview()).services); } catch { /* the host panels still work */ }
   }, []);
   useEffect(() => { setServices([]); setHistory([]); void loadServices(); }, [instanceId, loadServices]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active") void loadServices(); }, 5000);
-    return () => clearInterval(timer);
-  }, [loadServices]);
+  // Pushed by the runtime while this screen is open; polled only on older runtimes.
+  useWatch("/api/server/overview", (raw) => setServices((raw as { services?: ServerService[] }).services ?? []), loadServices, 5000);
 
   const system: SystemTelemetry = dash.data?.host?.system ?? {};
   const service = dash.data?.host?.service ?? {};

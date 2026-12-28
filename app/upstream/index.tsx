@@ -14,7 +14,7 @@ import { Badge, Button, Card, EmptyState, ListRow, Notice, Screen, SkeletonList,
 export default function UpstreamScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
-  const { data, error, loading, refreshing, refresh, setData } = useResource(() => upstreamApi.list(), [instanceId], { intervalMs: 15000 });
+  const { data, error, loading, refreshing, refresh, setData } = useResource(() => upstreamApi.list(), [instanceId], { intervalMs: 15000, watch: { topic: "/api/upstream" } });
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>

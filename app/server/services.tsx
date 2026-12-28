@@ -2,7 +2,8 @@
 import { router, Stack } from "expo-router";
 import { Boxes, History, Trash2 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Pressable, RefreshControl, View } from "react-native";
+import { useWatch } from "../../src/hooks/useResource";
+import { Pressable, RefreshControl, View } from "react-native";
 import { DockerCleanup } from "../../src/components/server/DockerCleanup";
 import { StatusDot } from "../../src/components/server/StatusDot";
 import { formatBytes, formatPorts, formatUptime, isProblem, isStopped, secondary, serviceCache, serviceOrder, SOURCES, sourceMeta, statusMeta, serverError } from "../../src/lib/server";
@@ -64,11 +65,8 @@ export default function ServicesScreen() {
   }, [allUnits]);
 
   useEffect(() => { setOverview(null); setLoading(true); void load(true); }, [instanceId, load]);
-  // Polled only while the app is in front, like the console's visible-tab rule.
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active") void load(); }, 5000);
-    return () => clearInterval(timer);
-  }, [load]);
+  // Pushed by the runtime while this screen is open; polled only on older runtimes.
+  useWatch("/api/server/overview" + (allUnits ? "?all=1" : ""), (raw) => { const next = raw as NonNullable<typeof overview>; setOverview(next); serviceCache.put(next.services); setError(""); setNow(Date.now()); setLoading(false); }, load, 5000);
 
   const services = overview?.services ?? [];
   const count = (test: (s: ServerService) => boolean) => services.filter(test).length;

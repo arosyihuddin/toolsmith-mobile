@@ -5,7 +5,8 @@
 import { router } from "expo-router";
 import { Cpu, Lock, Settings2, Square } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, Pressable, RefreshControl, View } from "react-native";
+import { useWatch } from "../../src/hooks/useResource";
+import { Alert, Pressable, RefreshControl, View } from "react-native";
 import { formatBytes, formatUptime, serverError } from "../../src/lib/server";
 import { useSession } from "../../src/session/SessionProvider";
 import { errorMessage } from "../../src/shared/http";
@@ -47,10 +48,7 @@ export default function SystemProcessesScreen() {
     setList(null); setLoading(true); void load();
     serverApi.actionSettings().then((s) => setActionsEnabled(s.enabled)).catch(() => setActionsEnabled(false));
   }, [instanceId, load]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active" && !targetRef.current) void load(); }, 3000);
-    return () => clearInterval(timer);
-  }, [load]);
+  useWatch("/api/server/processes", (raw) => { const l = raw as NonNullable<typeof list>; setList(l); setError(l.supported ? "" : "Daftar proses hanya tersedia di server Linux"); setLoading(false); }, () => { if (!targetRef.current) void load(); }, 3000);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,7 +1,8 @@
 /** Listening ports and their owners (console pages/ServerPorts.svelte). */
 import { Cable, TriangleAlert } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppState, RefreshControl, View } from "react-native";
+import { useWatch } from "../../src/hooks/useResource";
+import { RefreshControl, View } from "react-native";
 import { serverError } from "../../src/lib/server";
 import { useSession } from "../../src/session/SessionProvider";
 import { errorMessage } from "../../src/shared/http";
@@ -30,10 +31,7 @@ export default function PortsScreen() {
     finally { setLoading(false); setRefreshing(false); }
   }, []);
   useEffect(() => { setResult(null); setLoading(true); void load(); }, [instanceId, load]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active") void load(); }, 10000);
-    return () => clearInterval(timer);
-  }, [load]);
+  useWatch("/api/server/ports", (raw) => { const r = raw as NonNullable<typeof result>; setResult(r); setError(r.available ? "" : r.error ?? "Daftar port tidak tersedia di server ini"); setLoading(false); }, load, 10000);
 
   const conflicts = useMemo(() => new Set(result?.conflicts ?? []), [result]);
   const visible = useMemo(() => {

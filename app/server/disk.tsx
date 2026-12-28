@@ -2,7 +2,8 @@
 import { Stack } from "expo-router";
 import { ArrowUp, FolderSearch, HardDrive, Trash2 } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { AppState, Pressable, RefreshControl, View } from "react-native";
+import { useWatch } from "../../src/hooks/useResource";
+import { Pressable, RefreshControl, View } from "react-native";
 import { Bar } from "../../src/components/HostPanels";
 import { DockerCleanup } from "../../src/components/server/DockerCleanup";
 import { formatBytes, serverError } from "../../src/lib/server";
@@ -36,10 +37,7 @@ export default function DiskScreen() {
     finally { setLoading(false); setRefreshing(false); }
   }, []);
   useEffect(() => { setFilesystems(null); setDocker(null); setFolders(null); setLoading(true); void load(); }, [instanceId, load]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active") void load(); }, 30000);
-    return () => clearInterval(timer);
-  }, [load]);
+  useWatch("/api/server/disk", (raw) => { const r = raw as Awaited<ReturnType<typeof serverApi.disk>>; setFilesystems(r.filesystems); setDocker(r.docker); setError(""); setLoading(false); }, load, 30000);
 
   async function measure(path = folderPath) {
     const target = path.trim() || "/";

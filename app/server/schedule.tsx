@@ -2,7 +2,8 @@
 import { router } from "expo-router";
 import { CalendarClock, ScrollText } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppState, Pressable, RefreshControl, View } from "react-native";
+import { useWatch } from "../../src/hooks/useResource";
+import { Pressable, RefreshControl, View } from "react-native";
 import { StatusDot } from "../../src/components/server/StatusDot";
 import { logSelection, relativeTime, serverError } from "../../src/lib/server";
 import { useSession } from "../../src/session/SessionProvider";
@@ -33,11 +34,12 @@ export default function ScheduleScreen() {
     finally { setLoading(false); setRefreshing(false); }
   }, []);
   useEffect(() => { setResult(null); setLoading(true); void load(); }, [instanceId, load]);
+  useWatch("/api/server/schedule", (raw) => { setResult(raw as NonNullable<typeof result>); setError(""); setNow(Date.now()); setLoading(false); }, load, 30000);
+  // Only redraws the relative times; no request.
   useEffect(() => {
-    const poll = setInterval(() => { if (AppState.currentState === "active") void load(); }, 30000);
     const tick = setInterval(() => setNow(Date.now()), 15000);
-    return () => { clearInterval(poll); clearInterval(tick); };
-  }, [load]);
+    return () => clearInterval(tick);
+  }, []);
 
   const jobs = useMemo(() => {
     const q = query.trim().toLowerCase();

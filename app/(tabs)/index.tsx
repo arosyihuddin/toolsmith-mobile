@@ -54,8 +54,8 @@ function OverviewScreen() {
   const wide = width >= 900;
   const { instanceId } = useSession();
   const { pending } = useApprovals();
-  const dash = useResource(() => dashboardApi.snapshot(), [instanceId], { intervalMs: 5000 });
-  const recent = useResource(async () => (await logsApi.page({ page: 1, pageSize: 6 })).logs.slice(0, 6), [instanceId], { intervalMs: 10000 });
+  const dash = useResource(() => dashboardApi.snapshot(), [instanceId], { intervalMs: 5000, watch: { topic: "/api/dashboard", select: (raw) => raw as Awaited<ReturnType<typeof dashboardApi.snapshot>> } });
+  const recent = useResource(async () => (await logsApi.page({ page: 1, pageSize: 6 })).logs.slice(0, 6), [instanceId], { intervalMs: 10000, watch: { topic: "/api/logs?page=1&pageSize=6&limit=6" } });
   const projects = useResource(async () => (await projectsApi.list()).sort((a, b) => (b.lastActiveAt ?? b.updatedAt).localeCompare(a.lastActiveAt ?? a.updatedAt)).slice(0, 4), [instanceId]);
   const [history, setHistory] = useState<Sample[]>([]);
   const [refreshing, setRefreshing] = useState(false);

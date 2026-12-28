@@ -41,7 +41,7 @@ export default function TunnelsScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
   const status = useResource(() => tunnelsApi.status(), [instanceId]);
-  const { data, error, loading, refreshing, refresh, reload } = useResource(() => tunnelsApi.list(), [instanceId], { intervalMs: 5000 });
+  const { data, error, loading, refreshing, refresh, reload } = useResource(() => tunnelsApi.list(), [instanceId], { intervalMs: 5000, watch: { topic: "/api/tunnels" } });
   const [target, setTarget] = useState("http://localhost:3000");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);

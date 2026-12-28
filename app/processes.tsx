@@ -14,7 +14,7 @@ export default function ProcessesScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
   const [filter, setFilter] = useState<"running" | "all">("running");
-  const { data, error, loading, refreshing, refresh, reload } = useResource(() => processesApi.list(), [instanceId], { intervalMs: 5000 });
+  const { data, error, loading, refreshing, refresh, reload } = useResource(() => processesApi.list(), [instanceId], { intervalMs: 5000, watch: { topic: "/api/processes", select: (raw) => (raw as { processes?: Awaited<ReturnType<typeof processesApi.list>> }).processes ?? [] } });
   const shown = useMemo(() => (data ?? []).filter((p) => filter === "all" || p.status === "running" || p.status === "stopping"), [data, filter]);
 
   const stop = (p: ManagedProcess) => Alert.alert("Hentikan proses?", `${p.label} (PID ${p.pid})`, [

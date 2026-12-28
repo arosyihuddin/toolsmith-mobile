@@ -18,6 +18,8 @@ let baseUrl = "";
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let delay = 1_000;
 let opened = false;
+/** Id the runtime gave this connection (stream.ready), for watched topics. */
+let streamId: string | null = null;
 let appState: AppStateStatus = (AppState.currentState as AppStateStatus | null) ?? "active";
 
 const RECYCLE_AT = 2_000_000;
@@ -28,6 +30,7 @@ function listening() {
 }
 
 function close() {
+  setStreamId(null);
   if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
   if (xhr) { const current = xhr; xhr = null; current.abort(); }
 }
@@ -44,6 +47,10 @@ function dispatch(block: string) {
   for (const line of block.split("\n")) {
     if (line.startsWith("event:")) event = line.slice(6).trim();
     else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+  }
+  if (event === "stream.ready") {
+    try { setStreamId((JSON.parse(data.join("\n")) as { id: string }).id); } catch { /* keep polling */ }
+    return;
   }
   const set = handlers.get(event);
   if (!set?.size) return;
@@ -87,9 +94,9 @@ function open() {
   request.onprogress = consume;
   request.onreadystatechange = () => {
     if (request.readyState === 3) consume();
-    if (request.readyState === 4 && xhr === request) { xhr = null; opened = false; schedule(); }
+    if (request.readyState === 4 && xhr === request) { xhr = null; opened = false; setStreamId(null); schedule(); }
   };
-  request.onerror = () => { if (xhr === request) { xhr = null; opened = false; schedule(); } };
+  request.onerror = () => { if (xhr === request) { xhr = null; opened = false; setStreamId(null); schedule(); } };
   request.send();
 }
 
@@ -117,4 +124,91 @@ export function onRuntimeEvent(type: string, handler: Handler): () => void {
 export function onRuntimeReconnect(listener: () => void): () => void {
   reconnectListeners.add(listener);
   return () => { reconnectListeners.delete(listener); };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Watched topics (see the console's lib/api/events.ts): the runtime pushes a  */
+/* GET route's result while someone watches it, instead of the app polling.   */
+/* -------------------------------------------------------------------------- */
+
+type TopicWatch = {
+  topic: string;
+  onData: (data: unknown) => void;
+  /** true: the runtime cannot push this; the caller polls instead. */
+  onFallback: (polling: boolean) => void;
+};
+const topicWatches = new Set<TopicWatch>();
+let pushSupported: boolean | null = null;
+let readyTimer: ReturnType<typeof setTimeout> | null = null;
+let syncQueued = false;
+
+/** Same canonical form as the runtime: path plus sorted query. */
+export function canonicalTopic(topic: string): string {
+  const [path, query = ""] = topic.split("?");
+  const params = new URLSearchParams(query);
+  const sorted = [...params.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const text = new URLSearchParams(sorted).toString();
+  return path + (text ? "?" + text : "");
+}
+
+function setStreamId(id: string | null) {
+  if (streamId === id) return;
+  streamId = id;
+  if (readyTimer) { clearTimeout(readyTimer); readyTimer = null; }
+  if (id) { pushSupported = null; queueSync(); }
+}
+
+function setPush(supported: boolean) {
+  pushSupported = supported;
+  for (const watch of topicWatches) watch.onFallback(!supported);
+}
+
+function queueSync() {
+  if (syncQueued) return;
+  syncQueued = true;
+  setTimeout(async () => {
+    syncQueued = false;
+    const id = streamId;
+    if (!id || pushSupported === false) return;
+    const topics = [...new Set([...topicWatches].map((w) => w.topic))];
+    try {
+      const response = await fetch(runtimeUrl("/api/events/watch"), {
+        method: "POST",
+        headers: { ...authHeaders(), "content-type": "application/json" },
+        body: JSON.stringify({ stream: id, topics }),
+      });
+      if (id !== streamId) return;
+      // 404 from an older runtime.
+      setPush(response.ok);
+    } catch {
+      if (id === streamId) setPush(false);
+    }
+  }, 0);
+}
+
+function onTopicData(payload: unknown) {
+  const event = payload as { topic?: string; data?: unknown; error?: unknown };
+  if (!event.topic || event.error) return;
+  for (const watch of topicWatches) if (watch.topic === event.topic) watch.onData(event.data);
+}
+
+/**
+ * Watch a GET route. `onData` gets the route's JSON whenever it changes;
+ * `onFallback(true)` means the runtime cannot push it, so the caller polls.
+ */
+export function watchRuntimeTopic(topic: string, onData: (data: unknown) => void, onFallback: (polling: boolean) => void): () => void {
+  const watch: TopicWatch = { topic: canonicalTopic(topic), onData, onFallback };
+  topicWatches.add(watch);
+  const off = onRuntimeEvent("watch.data", onTopicData);
+  if (pushSupported === false) onFallback(true);
+  else if (streamId) queueSync();
+  else if (!readyTimer) {
+    // Runtimes without topic support never send stream.ready.
+    readyTimer = setTimeout(() => { readyTimer = null; if (!streamId) setPush(false); }, 5_000);
+  }
+  return () => {
+    topicWatches.delete(watch);
+    queueSync();
+    off();
+  };
 }

@@ -1,8 +1,9 @@
 /** MCP client connection history (console features/logs/ConnectionHistory). */
 import { ChevronLeft, ChevronRight, Plug } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { connectionsApi, type McpConnection } from "../shared/api";
+import { useWatch } from "../hooks/useResource";
 import { errorMessage } from "../shared/http";
 import { space, useTheme } from "../theme";
 import { Badge, Card, EmptyState, Notice, Row, SearchField, Segmented, SkeletonList, Text } from "../ui";
@@ -138,10 +139,14 @@ export function ConnectionHistory({ instanceId, tick }: { instanceId: string | n
   }, [page, filter, query]);
 
   useEffect(() => { void load(); }, [load, instanceId, tick]);
-  useEffect(() => {
-    const timer = setInterval(() => { if (AppState.currentState === "active") void load(true); }, 15000);
-    return () => clearInterval(timer);
-  }, [load]);
+  // Durations and the active state move on their own: the visible page is pushed.
+  const pushed = useRef(false);
+  useEffect(() => { pushed.current = false; }, [page, filter, query, instanceId]);
+  useWatch(connectionsApi.path({ page, pageSize: PAGE_SIZE, active: filter === "active", query }), () => {
+    // The first push is what load() just read.
+    if (pushed.current) void load(true);
+    pushed.current = true;
+  }, () => load(true), 15000);
 
   if (unsupported) return <EmptyState icon={<Plug size={28} color={t.fgFaint} />} title="Belum tersedia di runtime ini" body="Perbarui Toolsmith ke v0.10 atau lebih baru untuk mencatat koneksi client MCP." />;
 
