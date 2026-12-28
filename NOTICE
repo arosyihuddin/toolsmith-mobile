@@ -12,6 +12,8 @@ not change, copy or bundle TailRemote.
 Bundled into the app, under their own licenses (see THIRD_PARTY_LICENSES):
 
 - xterm.js and @xterm/addon-fit, MIT, copyright the xterm.js authors.
+- CodeMirror 6 with its Lezer parsers and the Vim mode from
+  @replit/codemirror-vim, MIT, copyright Marijn Haverbeke and others.
 - Meslo LG Nerd Font Mono, Apache-2.0, copyright André Berg.
 - Inter (Android text font), SIL Open Font License 1.1, copyright The Inter
   Project Authors.

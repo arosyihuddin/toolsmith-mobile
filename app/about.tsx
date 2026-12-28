@@ -99,7 +99,7 @@ export default function AboutScreen() {
       <SectionTitle title="Lisensi" />
       <Card style={{ paddingVertical: space(2) }}>
         {link("Apache License 2.0", "© 2026 Ahmad Rosyihuddin", GITHUB + "toolsmith-mobile/blob/main/LICENSE", tile(Scale), true)}
-        {link("Lisensi pihak ketiga", "xterm.js, font Meslo dan Inter, dan lainnya", GITHUB + "toolsmith-mobile/blob/main/THIRD_PARTY_LICENSES", tile(FileText))}
+        {link("Lisensi pihak ketiga", "xterm.js, CodeMirror, font Meslo dan Inter", GITHUB + "toolsmith-mobile/blob/main/THIRD_PARTY_LICENSES", tile(FileText))}
       </Card>
       <Text size="xs" tone="faint" style={{ paddingHorizontal: space(2) }}>
         Remote Desktop membuka viewer TailRemote (AGPL-3.0), program terpisah yang terpasang di komputer Anda. TailRemote tidak dibundel di app ini.

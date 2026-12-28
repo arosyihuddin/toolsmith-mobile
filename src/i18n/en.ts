@@ -674,7 +674,7 @@ export const EN: Record<string, string> = {
   "Perubahan di setiap versi": "What changed in each version",
   "Lisensi": "License",
   "Lisensi pihak ketiga": "Third-party licenses",
-  "xterm.js, font Meslo dan Inter, dan lainnya": "xterm.js, Meslo and Inter fonts, and more",
+  "xterm.js, CodeMirror, font Meslo dan Inter": "xterm.js, CodeMirror, Meslo and Inter fonts",
   "Remote Desktop membuka viewer TailRemote (AGPL-3.0), program terpisah yang terpasang di komputer Anda. TailRemote tidak dibundel di app ini.": "Remote Desktop opens the viewer of TailRemote (AGPL-3.0), a separate program installed on your computer. TailRemote is not bundled with this app.",
   "Privasi": "Privacy",
   "Data tetap di perangkat dan runtime Anda": "Your data stays on your device and runtime",
