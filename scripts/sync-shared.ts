@@ -53,6 +53,14 @@ sync("api/index.ts", "api.ts", (s) => {
   return s;
 });
 
+// Project Brain. The console reaches every instance through its control plane
+// (/control/v1/instances/<id>/runtime/...); brain-http.ts sends those paths
+// straight to the matching runtime with that instance's stored token.
+sync("api/brain.ts", "brain.ts", (s) => {
+  s = replaceOnce(s, 'from "./http";', 'from "./brain-http";', "brain http import");
+  return replaceOnce(s, 'from "$lib/types";', 'from "./types";', "brain types import");
+});
+
 // xterm.js is bundled into the app (no CDN) so the terminal works offline.
 const xtermRoot = resolve(import.meta.dir, "../node_modules/@xterm");
 const asset = (p: string) => JSON.stringify(readFileSync(resolve(xtermRoot, p), "utf8"));

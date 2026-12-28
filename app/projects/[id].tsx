@@ -1,22 +1,45 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Circle, CircleCheck, CircleDot, Pin, PinOff, Trash2 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { Circle, CircleCheck, CircleDot, FileText, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react-native";
+import { useState, type ReactNode } from "react";
 import { Alert, Pressable, RefreshControl, View } from "react-native";
+import { BrainPanel } from "../../src/components/brain/BrainPanel";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt, lines, timeAgo } from "../../src/lib/format";
+import { useSession } from "../../src/session/SessionProvider";
 import { projectsApi, skillsApi } from "../../src/shared/api";
 import type { ProjectNote, ProjectTodo, ProjectTodoStatus } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Button, Card, CodeInput, Field, ListRow, Loading, Mono, Notice, Row, Screen, Segmented, Text, Switch } from "../../src/ui";
+import { FormSheet } from "../../src/ui/FormSheet";
+import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Loading, Mono, Notice, Row, Screen, Segmented, Text, Switch } from "../../src/ui";
 
-type Tab = "overview" | "todos" | "notes" | "activity" | "docs" | "skills";
+type Tab = "overview" | "brain" | "notes" | "todos" | "skills" | "activity";
+type Sheet = "edit" | "todo" | "note";
 const nextStatus: Record<ProjectTodoStatus, ProjectTodoStatus> = { pending: "in_progress", in_progress: "completed", completed: "pending" };
+const emptyNote = { summary: "", next: "", done: "" };
 
 function TodoIcon({ status }: { status: ProjectTodoStatus }) {
   const t = useTheme();
   if (status === "completed") return <CircleCheck size={20} color={t.success} />;
   if (status === "in_progress") return <CircleDot size={20} color={t.warning} />;
   return <Circle size={20} color={t.fgFaint} />;
+}
+
+/** Section title with an optional action on the right, the same on every tab. */
+function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+  return (
+    <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text weight="600" size="md">{title}</Text>
+        {subtitle ? <Text size="xs" tone="subtle">{subtitle}</Text> : null}
+      </View>
+      {action}
+    </Row>
+  );
+}
+
+function AddButton({ onPress, title = "Tambah" }: { onPress: () => void; title?: string }) {
+  const t = useTheme();
+  return <Button title={title} size="sm" variant="primary" icon={<Plus size={15} color={t.accentFg} />} onPress={onPress} />;
 }
 
 function NoteCard({ note, onPin, onRemove }: { note: ProjectNote; onPin: () => void; onRemove: () => void }) {
@@ -26,7 +49,8 @@ function NoteCard({ note, onPin, onRemove }: { note: ProjectNote; onPin: () => v
       <Row style={{ justifyContent: "space-between" }}>
         <Row style={{ flexShrink: 1 }}>
           <Badge label={note.kind} tone={note.kind === "handoff" ? "info" : "default"} />
-          <Text size="xs" tone="faint">{note.agent} · {timeAgo(note.createdAt)}</Text>
+          {note.pinned ? <Badge label="Disematkan" tone="warning" /> : null}
+          <Text size="xs" tone="faint" numberOfLines={1} style={{ flexShrink: 1 }}>{note.agent} · {timeAgo(note.createdAt)}</Text>
         </Row>
         <Row style={{ gap: space(4) }}>
           <Pressable hitSlop={10} onPress={onPin}>{note.pinned ? <PinOff size={16} color={t.accent} /> : <Pin size={16} color={t.fgSubtle} />}</Pressable>
@@ -44,19 +68,32 @@ function NoteCard({ note, onPin, onRemove }: { note: ProjectNote; onPin: () => v
 export default function ProjectDetailScreen() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { activeInstance, instances } = useSession();
   const { data, error, refreshing, refresh, reload } = useResource(() => projectsApi.get(id), [id]);
   const skills = useResource(() => skillsApi.forProject(id), [id]);
   const [tab, setTab] = useState<Tab>("overview");
+  const [sheet, setSheet] = useState<Sheet>();
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const [summary, setSummary] = useState("");
   const [todo, setTodo] = useState("");
-  const [note, setNote] = useState({ summary: "", next: "", done: "" });
-
-  useEffect(() => { if (data) { setName(data.project.name); setSummary(data.project.summary); } }, [data?.project.updatedAt]);
+  const [note, setNote] = useState(emptyNote);
 
   if (!data && !error) return <Loading />;
   const p = data?.project;
   const mutate = (action: () => Promise<unknown>) => void attempt(async () => { await action(); await reload(); });
+  /** Runs a sheet's save; the sheet closes only when it succeeds. */
+  const submit = (action: () => Promise<unknown>) => void attempt(async () => {
+    setBusy(true);
+    try { await action(); setSheet(undefined); await reload(); } finally { setBusy(false); }
+  });
+  const openEdit = () => { if (!p) return; setName(p.name); setSummary(p.summary); setSheet("edit"); };
+  const openTodo = () => { setTodo(""); setSheet("todo"); };
+  const openNote = () => { setNote(emptyNote); setSheet("note"); };
+  const confirmRemove = (title: string, body: string, run: () => Promise<unknown>) =>
+    Alert.alert(title, body, [{ text: "Batal", style: "cancel" }, { text: "Hapus", style: "destructive", onPress: () => mutate(run) }]);
+
+  const openTodos = data ? data.todos.filter((x) => x.status !== "completed").length : 0;
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
@@ -66,28 +103,33 @@ export default function ProjectDetailScreen() {
         <>
           <Segmented<Tab> value={tab} onChange={setTab} options={[
             { value: "overview", label: "Ringkasan" },
-            { value: "todos", label: `Todo (${data.todos.filter((x) => x.status !== "completed").length})` },
-            { value: "notes", label: `Catatan (${data.notes.length})` },
-            { value: "activity", label: "Aktivitas" },
-            { value: "docs", label: "Dokumen repo" },
+            { value: "brain", label: "Brain" },
+            { value: "notes", label: `Serah terima (${data.notes.length})` },
+            { value: "todos", label: `Todo (${openTodos})` },
             { value: "skills", label: "Skill" },
+            { value: "activity", label: "Aktivitas" },
           ]} />
 
           {tab === "overview" ? (
             <>
+              <SectionHeader title={p.name} subtitle={p.root} action={<Button title="Sunting" size="sm" icon={<Pencil size={14} color={t.accent} />} onPress={openEdit} />} />
               <Card>
-                <Text size="xs" tone="faint" selectable>{p.root}</Text>
-                <Field label="Nama" value={name} onChangeText={setName} />
                 <Text size="sm" tone="muted" weight="500">Ringkasan proyek</Text>
-                <CodeInput value={summary} onChangeText={setSummary} style={{ fontFamily: undefined, fontSize: 14 }} />
+                {p.summary.trim() ? <Text size="sm" selectable>{p.summary}</Text> : <Text size="sm" tone="subtle">Belum ada ringkasan. Ketuk Sunting untuk menulisnya.</Text>}
                 {p.summaryUpdatedAt ? <Text size="xs" tone="faint">Diubah {timeAgo(p.summaryUpdatedAt)}{p.summaryUpdatedBy ? " oleh " + p.summaryUpdatedBy : ""}</Text> : null}
-                <Button title="Simpan" variant="primary" disabled={name === p.name && summary === p.summary} onPress={() => mutate(() => projectsApi.update(id, { name: name.trim(), summary }))} />
+                <Button title="Simpan juga ke AGENTS.md" size="sm" icon={<FileText size={14} color={t.accent} />} disabled={!p.summary.trim()} onPress={() => Alert.alert(
+                  "Simpan ringkasan ke AGENTS.md?",
+                  "Ringkasan ditulis ke AGENTS.md di folder proyek, di antara penanda Toolsmith. Bagian lain file itu tidak diubah. Perubahan ini akan ikut terlihat di git.",
+                  [{ text: "Batal", style: "cancel" }, { text: "Simpan", onPress: () => void attempt(async () => { const r = await projectsApi.saveToAgentsMd(id); Alert.alert(r.created ? "AGENTS.md dibuat" : "AGENTS.md diperbarui", r.file); await reload(); }) }],
+                )} />
               </Card>
-              <Card>
-                <Text weight="600">AGENTS.md</Text>
-                <Text size="sm" tone="subtle">Tulis ringkasan, todo, dan catatan terbaru ke AGENTS.md di root proyek supaya agent lain bisa membacanya.</Text>
-                <Button title="Simpan ke AGENTS.md" onPress={() => void attempt(async () => { const r = await projectsApi.saveToAgentsMd(id); Alert.alert("AGENTS.md", `${r.created ? "Dibuat" : "Diperbarui"}: ${r.file}`); })} />
-              </Card>
+              {data.repoDocs.length ? <SectionHeader title="Dokumen repo" subtitle="Dibaca dari folder proyek, hanya baca" /> : null}
+              {data.repoDocs.map((d) => (
+                <Card key={d.file}>
+                  <Row><FileText size={15} color={t.fgMuted} /><Text weight="600">{d.file}{d.truncated ? " (terpotong)" : ""}</Text></Row>
+                  <Mono text={d.content} maxLines={80} />
+                </Card>
+              ))}
               <Button title="Hapus proyek" variant="danger" onPress={() => Alert.alert("Hapus proyek?", "Konteks proyek (catatan, todo, aktivitas) akan dihapus. File di folder tidak disentuh.", [
                 { text: "Batal", style: "cancel" },
                 { text: "Hapus", style: "destructive", onPress: () => void attempt(async () => { await projectsApi.remove(id); router.back(); }) },
@@ -95,81 +137,109 @@ export default function ProjectDetailScreen() {
             </>
           ) : null}
 
-          {tab === "todos" ? (
-            <>
-              <Card>
-                <Row>
-                  <View style={{ flex: 1 }}><Field label="Todo baru" value={todo} onChangeText={setTodo} autoCapitalize="sentences" onSubmitEditing={() => todo.trim() && mutate(async () => { await projectsApi.addTodo(id, todo.trim()); setTodo(""); })} /></View>
-                </Row>
-                <Button title="Tambah" disabled={!todo.trim()} onPress={() => mutate(async () => { await projectsApi.addTodo(id, todo.trim()); setTodo(""); })} />
-              </Card>
-              <Card>
-                {data.todos.length === 0 ? <Text tone="subtle">Belum ada todo.</Text> : null}
-                {[...data.todos].sort((a, b) => a.position - b.position).map((x: ProjectTodo, i) => (
-                  <ListRow
-                    key={x.id}
-                    first={i === 0}
-                    icon={<Pressable hitSlop={8} onPress={() => mutate(() => projectsApi.updateTodo(id, x.id, { status: nextStatus[x.status] }))}><TodoIcon status={x.status} /></Pressable>}
-                    title={x.title}
-                    subtitle={x.updatedBy ? `${x.updatedBy} · ${timeAgo(x.updatedAt)}` : timeAgo(x.updatedAt)}
-                    trailing={<Pressable hitSlop={10} onPress={() => mutate(() => projectsApi.removeTodo(id, x.id))}><Trash2 size={16} color={t.fgSubtle} /></Pressable>}
-                  />
-                ))}
-              </Card>
-              <Text size="xs" tone="faint">Ketuk ikon bulat untuk mengganti status: belum → dikerjakan → selesai.</Text>
-            </>
+          {tab === "brain" && activeInstance ? (
+            <BrainPanel key={activeInstance.id + p.id} project={p} instance={activeInstance} instances={instances} changed={() => void reload()} />
           ) : null}
 
           {tab === "notes" ? (
             <>
-              <Card>
-                <Text weight="600">Catatan handoff</Text>
-                <CodeInput value={note.summary} onChangeText={(v) => setNote((n) => ({ ...n, summary: v }))} placeholder="Ringkasan" style={{ minHeight: 80, fontFamily: undefined, fontSize: 14 }} />
-                <CodeInput value={note.done} onChangeText={(v) => setNote((n) => ({ ...n, done: v }))} placeholder="Yang sudah selesai (satu per baris)" style={{ minHeight: 60 }} />
-                <CodeInput value={note.next} onChangeText={(v) => setNote((n) => ({ ...n, next: v }))} placeholder="Langkah berikutnya (satu per baris)" style={{ minHeight: 60 }} />
-                <Button title="Tambah catatan" disabled={!note.summary.trim()} onPress={() => mutate(async () => { await projectsApi.addNote(id, { summary: note.summary.trim(), done: lines(note.done), next: lines(note.next) }); setNote({ summary: "", next: "", done: "" }); })} />
-              </Card>
+              <SectionHeader title="Serah terima" subtitle="Catatan handoff antar agent" action={<AddButton onPress={openNote} />} />
+              {data.notes.length === 0 ? <EmptyState title="Belum ada serah terima" body="Catat apa yang sudah selesai dan langkah berikutnya untuk agent lain." /> : null}
               {[...data.notes].sort((a, b) => Number(b.pinned) - Number(a.pinned)).map((n) => (
                 <NoteCard key={n.id} note={n}
                   onPin={() => mutate(() => projectsApi.updateNote(id, n.id, { pinned: !n.pinned }))}
-                  onRemove={() => Alert.alert("Hapus catatan?", n.summary.slice(0, 120), [{ text: "Batal", style: "cancel" }, { text: "Hapus", style: "destructive", onPress: () => mutate(() => projectsApi.removeNote(id, n.id)) }])} />
+                  onRemove={() => confirmRemove("Hapus catatan?", n.summary.slice(0, 120), () => projectsApi.removeNote(id, n.id))} />
               ))}
             </>
           ) : null}
 
-          {tab === "activity" ? (
-            <Card>
-              {data.activity.length === 0 ? <Text tone="subtle">Belum ada aktivitas.</Text> : null}
-              {data.activity.map((a, i) => (
-                <ListRow key={a.id} first={i === 0} title={`${a.agent} · ${a.action}`} subtitle={[a.detail, a.path, timeAgo(a.createdAt)].filter(Boolean).join(" · ")} />
-              ))}
-            </Card>
-          ) : null}
-
-          {tab === "docs" ? (
-            data.repoDocs.length === 0 ? <Text tone="subtle">Tidak ada dokumen repo (README, AGENTS.md, dll.).</Text> : data.repoDocs.map((d) => (
-              <Card key={d.file}>
-                <Text weight="600">{d.file}{d.truncated ? " (terpotong)" : ""}</Text>
-                <Mono text={d.content} maxLines={80} />
-              </Card>
-            ))
+          {tab === "todos" ? (
+            <>
+              <SectionHeader title="Todo" subtitle={`${openTodos} terbuka · ${data.todos.length - openTodos} selesai`} action={<AddButton onPress={openTodo} />} />
+              {data.todos.length === 0 ? <EmptyState title="Belum ada todo" body="Tambahkan pekerjaan yang perlu diselesaikan di proyek ini." /> : (
+                <Card>
+                  {[...data.todos].sort((a, b) => a.position - b.position).map((x: ProjectTodo, i) => (
+                    <ListRow
+                      key={x.id}
+                      first={i === 0}
+                      icon={<Pressable hitSlop={8} onPress={() => mutate(() => projectsApi.updateTodo(id, x.id, { status: nextStatus[x.status] }))}><TodoIcon status={x.status} /></Pressable>}
+                      title={x.title}
+                      subtitle={x.updatedBy ? `${x.updatedBy} · ${timeAgo(x.updatedAt)}` : timeAgo(x.updatedAt)}
+                      trailing={<Pressable hitSlop={10} onPress={() => confirmRemove("Hapus todo?", x.title, () => projectsApi.removeTodo(id, x.id))}><Trash2 size={16} color={t.fgSubtle} /></Pressable>}
+                    />
+                  ))}
+                </Card>
+              )}
+              {data.todos.length ? <Text size="xs" tone="faint">Ketuk ikon bulat untuk mengganti status: belum → dikerjakan → selesai.</Text> : null}
+            </>
           ) : null}
 
           {tab === "skills" ? (
-            <Card>
+            <>
+              <SectionHeader title="Skill" subtitle="Skill aktif muncul di project_context dan skill_list untuk proyek ini." />
               {skills.error ? <Notice text={skills.error} /> : null}
-              {(skills.data ?? []).map((s, i) => (
-                <ListRow
-                  key={s.name}
-                  first={i === 0}
-                  title={s.name}
-                  subtitle={`${s.description}${s.override === null ? " · mengikuti default" : " · diatur khusus"}`}
-                  trailing={<Switch value={s.enabled} onValueChange={(v) => void attempt(async () => { await skillsApi.setForProject(id, s.name, v === s.enabledByDefault ? null : v); await skills.reload(); })} />}
-                />
-              ))}
-              {skills.data?.length === 0 ? <Text tone="subtle">Belum ada skill.</Text> : null}
-            </Card>
+              {skills.data?.length === 0 ? <EmptyState title="Belum ada skill" /> : null}
+              {skills.data?.length ? (
+                <Card>
+                  {skills.data.map((s, i) => (
+                    <ListRow
+                      key={s.name}
+                      first={i === 0}
+                      title={s.name}
+                      subtitle={`${s.description}${s.override === null ? " · mengikuti default" : " · diatur khusus"}`}
+                      trailing={<Switch value={s.enabled} onValueChange={(v) => void attempt(async () => { await skillsApi.setForProject(id, s.name, v === s.enabledByDefault ? null : v); await skills.reload(); })} />}
+                    />
+                  ))}
+                </Card>
+              ) : null}
+            </>
           ) : null}
+
+          {tab === "activity" ? (
+            <>
+              <SectionHeader title="Aktivitas" subtitle="Yang dilakukan agent di proyek ini" />
+              {data.activity.length === 0 ? <EmptyState title="Belum ada aktivitas" /> : (
+                <Card>
+                  {data.activity.map((a, i) => (
+                    <ListRow key={a.id} first={i === 0} title={`${a.agent} · ${a.action}`} subtitle={[a.detail, a.path, timeAgo(a.createdAt)].filter(Boolean).join(" · ")} />
+                  ))}
+                </Card>
+              )}
+            </>
+          ) : null}
+
+          <FormSheet visible={sheet === "edit"} title="Sunting proyek" onClose={() => setSheet(undefined)} confirmLabel="Simpan" busy={busy}
+            confirmDisabled={!name.trim() || (name === p.name && summary === p.summary)}
+            onConfirm={() => submit(() => projectsApi.update(id, { name: name.trim(), summary }))}>
+            <Field label="Nama" value={name} onChangeText={setName} />
+            <View style={{ gap: space(1.5) }}>
+              <Text size="sm" tone="muted" weight="500">Ringkasan proyek</Text>
+              <CodeInput value={summary} onChangeText={setSummary} style={{ minHeight: 180, fontFamily: undefined, fontSize: 14 }} />
+            </View>
+          </FormSheet>
+
+          <FormSheet visible={sheet === "todo"} title="Todo baru" onClose={() => setSheet(undefined)} confirmLabel="Tambah" busy={busy}
+            confirmDisabled={!todo.trim()} onConfirm={() => submit(() => projectsApi.addTodo(id, todo.trim()))}>
+            <Field label="Judul" value={todo} onChangeText={setTodo} autoCapitalize="sentences" autoFocus
+              onSubmitEditing={() => { if (todo.trim()) submit(() => projectsApi.addTodo(id, todo.trim())); }} />
+          </FormSheet>
+
+          <FormSheet visible={sheet === "note"} title="Serah terima baru" onClose={() => setSheet(undefined)} confirmLabel="Tambah" busy={busy}
+            confirmDisabled={!note.summary.trim()}
+            onConfirm={() => submit(() => projectsApi.addNote(id, { summary: note.summary.trim(), done: lines(note.done), next: lines(note.next) }))}>
+            <View style={{ gap: space(1.5) }}>
+              <Text size="sm" tone="muted" weight="500">Ringkasan</Text>
+              <CodeInput value={note.summary} onChangeText={(v) => setNote((n) => ({ ...n, summary: v }))} style={{ minHeight: 100, fontFamily: undefined, fontSize: 14 }} />
+            </View>
+            <View style={{ gap: space(1.5) }}>
+              <Text size="sm" tone="muted" weight="500">Yang sudah selesai (satu per baris)</Text>
+              <CodeInput value={note.done} onChangeText={(v) => setNote((n) => ({ ...n, done: v }))} style={{ minHeight: 70 }} />
+            </View>
+            <View style={{ gap: space(1.5) }}>
+              <Text size="sm" tone="muted" weight="500">Langkah berikutnya (satu per baris)</Text>
+              <CodeInput value={note.next} onChangeText={(v) => setNote((n) => ({ ...n, next: v }))} style={{ minHeight: 70 }} />
+            </View>
+          </FormSheet>
         </>
       ) : null}
     </Screen>
