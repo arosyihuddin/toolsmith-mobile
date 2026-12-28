@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pressable, RefreshControl } from "react-native";
+import { ConnectionHistory } from "../src/components/ConnectionHistory";
 import { useResource } from "../src/hooks/useResource";
 import { timeAgo } from "../src/lib/format";
 import { useSession } from "../src/session/SessionProvider";
@@ -9,6 +10,7 @@ import { useTheme } from "../src/theme";
 import { Badge, Card, EmptyState, Mono, Notice, Row, Screen, SearchField, Segmented, Text, SkeletonList } from "../src/ui";
 
 type Filter = "all" | "error" | "approval";
+type View = "calls" | "connections";
 
 function pretty(raw: string | null): string {
   if (!raw) return "";
@@ -54,7 +56,9 @@ export default function LogsScreen() {
   const { instanceId } = useSession();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const { data, error, loading, refreshing, refresh } = useResource(() => logsApi.list(300), [instanceId], { intervalMs: 10000 });
+  const [view, setView] = useState<View>("calls");
+  const [tick, setTick] = useState(0);
+  const { data, error, loading, refreshing, refresh } = useResource(async (): Promise<ToolCallLog[] | null> => (view === "calls" ? logsApi.list(300) : null), [instanceId, view], { intervalMs: view === "calls" ? 10000 : undefined });
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,13 +70,16 @@ export default function LogsScreen() {
   }, [data, query, filter]);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
+    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (view === "calls" ? refresh() : setTick((n) => n + 1))} tintColor={t.fgSubtle} />}>
+      <Segmented<View> value={view} onChange={setView} options={[{ value: "calls", label: "Tool call" }, { value: "connections", label: "Koneksi" }]} />
+      {view === "connections" ? <ConnectionHistory instanceId={instanceId} tick={tick} /> : <>
       <SearchField value={query} onChangeText={setQuery} placeholder="Cari tool atau argumen…" />
       <Segmented options={[{ value: "all", label: "Semua" }, { value: "error", label: "Error" }, { value: "approval", label: "Approval" }]} value={filter} onChange={setFilter} />
       {error ? <Notice text={error} /> : null}
       {loading && !data ? <SkeletonList /> : null}
       {data && shown.length === 0 ? <EmptyState title="Belum ada log" /> : null}
       {shown.map((log) => <LogItem key={log.id} log={log} />)}
+      </>}
     </Screen>
   );
 }
