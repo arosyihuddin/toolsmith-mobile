@@ -1,7 +1,9 @@
 /**
  * One shared approvals feed for the whole app (badge, notification centre,
  * Overview card, global modal), like toolsmith-console's approvals store.
- * React Native has no EventSource, so the runtime is polled every few seconds.
+ * The runtime announces approvals on its event stream (read with XHR, see
+ * lib/runtimeEvents), so the feed reloads when one is created or decided
+ * instead of polling.
  *
  * New pending requests (not seen in the first load) are queued for the
  * global approval modal, mirroring the console's toast logic.
@@ -10,9 +12,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from "react-native";
 import { useSession } from "../session/SessionProvider";
 import { approvalsApi } from "../shared/api";
+import { onRuntimeEvent, onRuntimeReconnect } from "../lib/runtimeEvents";
 import type { Approval, ApprovalDecision } from "../shared/types";
 
-const POLL_MS = 4000;
 
 interface ApprovalsValue {
   items: Approval[];
@@ -67,12 +69,12 @@ export function ApprovalsProvider({ children }: { children: ReactNode }) {
     setLoaded(false);
     if (!active) return;
     void load();
-    let timer = setInterval(() => void load(), POLL_MS);
-    const sub = AppState.addEventListener("change", (state) => {
-      clearInterval(timer);
-      if (state === "active") { void load(); timer = setInterval(() => void load(), POLL_MS); }
-    });
-    return () => { clearInterval(timer); sub.remove(); };
+    const reload = () => void load();
+    const stops = ["approval.created", "approval.updated", "approval.cleared"].map((type) => onRuntimeEvent(type, reload));
+    // Back from the background or after a dropped stream: catch up on what was missed.
+    const stopReconnect = onRuntimeReconnect(reload);
+    const sub = AppState.addEventListener("change", (state) => { if (state === "active") reload(); });
+    return () => { stops.forEach((stop) => stop()); stopReconnect(); sub.remove(); };
   }, [active, instanceId, load]);
 
   const decide = useCallback(async (id: string, decision: ApprovalDecision) => {

@@ -2,7 +2,7 @@
  * Project Brain tab: status, hub/replica pairing, sync queue, conflicts and
  * memory. Mirrors toolsmith-console/src/features/projects/BrainPanel.svelte.
  */
-import { ChevronDown, ChevronRight, Database, Link2, RefreshCw, Server } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Database, Link2, RefreshCw } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AppState, Pressable, View } from "react-native";
 import { brainApi, labels, listProjects, states, type Conflict, type Kind, type Peer, type Pending, type Status, type Value } from "../../shared/brain";
@@ -13,7 +13,9 @@ import { space, useTheme } from "../../theme";
 import { Badge, Button, Card, Notice, Row, SkeletonList, Text } from "../../ui";
 import { BrainConflicts } from "./BrainConflicts";
 import { BrainMemory } from "./BrainMemory";
-import { BrainPair } from "./BrainPair";
+import { BrainConnect } from "./BrainConnect";
+import { onRuntimeEvent, onRuntimeReconnect } from "../../lib/runtimeEvents";
+import { getRuntime } from "../../shared/connection";
 
 type Review = { notes: string[]; activity: { path: string }[] };
 const modes = { local: "Lokal", hub: "Hub", replica: "Replika" } as const;
@@ -31,7 +33,7 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
   const [review, setReview] = useState<Review>();
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [pairing, setPairing] = useState<"hub" | "join">();
+  const [pairing, setPairing] = useState<"connect">();
   const [actionError, setActionError] = useState("");
   const [connections, setConnections] = useState<Record<string, string>>({});
   const [discovering, setDiscovering] = useState(false);
@@ -80,12 +82,26 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
   useEffect(() => {
     disposed.current = false;
     void refresh();
-    const timer = setInterval(() => {
-      const s = latest.current;
-      if (!s.busy && !s.legacy && !s.pairing && AppState.currentState === "active") void refresh();
-    }, 8000);
-    return () => { disposed.current = true; clearInterval(timer); };
-  }, [refresh]);
+    // The runtime announces Brain changes and sync state changes; refresh then,
+    // once per burst, instead of every few seconds.
+    let queued: ReturnType<typeof setTimeout> | null = null;
+    const refreshSoon = (data?: unknown) => {
+      const changedProject = (data as { project?: string } | undefined)?.project;
+      if (changedProject && changedProject !== project.id) return;
+      if (queued) return;
+      queued = setTimeout(() => {
+        queued = null;
+        const s = latest.current;
+        if (!disposed.current && !s.busy && !s.legacy && !s.pairing) void refresh();
+      }, 250);
+    };
+    // Events come from the active instance only; this panel may show another one.
+    const live = getRuntime()?.baseUrl === instance.baseUrl;
+    const stopEvents = live ? onRuntimeEvent("brain.updated", refreshSoon) : () => {};
+    const stopReconnect = live ? onRuntimeReconnect(() => refreshSoon()) : () => {};
+    const onAppState = AppState.addEventListener("change", (state) => { if (state === "active") refreshSoon(); });
+    return () => { disposed.current = true; if (queued) clearTimeout(queued); stopEvents(); stopReconnect(); onAppState.remove(); };
+  }, [refresh, project.id, instance.baseUrl]);
 
   // Older runtimes report only replica IDs; find their names on the other instances.
   async function findConnections() {
@@ -190,12 +206,11 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
 
             {status.mode === "local" ? (
               <>
-                <Text size="sm" tone="muted">Memori proyek tersimpan di instance ini. Buat hub untuk berbagi dengan server lain.</Text>
+                <Text size="sm" tone="muted">Memori proyek tersimpan di instance ini. Hubungkan ke instance lain untuk berbagi dengan proyek di sana.</Text>
                 <Row style={{ flexWrap: "wrap" }}>
-                  <Button title="Jadikan hub" size="sm" icon={<Server size={14} color={t.accent} />} onPress={() => setPairing("hub")} />
-                  <Button title="Hubungkan ke hub" size="sm" disabled={!otherInstances} icon={<Link2 size={14} color={t.accent} />} onPress={() => setPairing("join")} />
+                  <Button title="Hubungkan ke instance lain" size="sm" disabled={!otherInstances} icon={<Link2 size={14} color={t.accent} />} onPress={() => setPairing("connect")} />
                 </Row>
-                {!otherInstances ? <Text size="xs" tone="subtle">Tambahkan instance kedua di app ini untuk terhubung ke hub.</Text> : null}
+                {!otherInstances ? <Text size="xs" tone="subtle">Tambahkan instance kedua di app ini untuk menghubungkan proyek.</Text> : null}
               </>
             ) : (
               <>
@@ -228,7 +243,7 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
                         {peer.revoked ? <Badge label="Dicabut" /> : <Button title="Cabut akses" size="sm" variant="danger" onPress={() => ask("revoke", peer.replica)} />}
                       </Row>
                     ))}
-                    {!peers.length && status.mode === "hub" ? <Text size="xs" tone="muted">Di instance lain, buka Brain pada proyek tujuan lalu pilih Hubungkan ke hub.</Text> : null}
+                    {!peers.length && status.mode === "hub" ? <Text size="xs" tone="muted">Belum ada instance lain yang terhubung.</Text> : null}
                     {pending.map((entry) => (
                       <Text key={entry.item + entry.revision} size="xs" tone="muted">
                         {labels[entry.item.split(":")[0] as Kind]} · {entry.item.split(":")[1]} · revisi {entry.revision.slice(0, 8)}
@@ -238,6 +253,7 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
                 ) : null}
 
                 <Row style={{ flexWrap: "wrap" }}>
+                  {status.mode === "hub" && otherInstances ? <Button title="Hubungkan ke instance lain" size="sm" disabled={busy} icon={<Link2 size={14} color={t.accent} />} onPress={() => setPairing("connect")} /> : null}
                   {status.state === "restore_required" ? <Button title="Pulihkan sinkronisasi" size="sm" onPress={() => ask("recover")} />
                     : status.mode === "replica" ? <Button title={busy ? "Menghubungi…" : "Coba sinkronkan"} size="sm" disabled={busy} onPress={() => void perform("retry")} /> : null}
                   {status.state !== "disconnecting" ? <Button title="Putuskan tautan" size="sm" variant="danger" disabled={busy || !!status.conflicts} onPress={() => ask("disconnect")} /> : null}
@@ -276,8 +292,8 @@ export function BrainPanel({ project, instance, instances, changed }: { project:
         </>
       ) : null}
 
-      {pairing ? (
-        <BrainPair api={api} instance={instance} instances={instances} project={project} joining={pairing === "join"} close={() => setPairing(undefined)} paired={updated} />
+      {pairing && status ? (
+        <BrainConnect instance={instance} instances={instances} project={project} status={status} close={() => setPairing(undefined)} connected={updated} />
       ) : null}
     </>
   );
