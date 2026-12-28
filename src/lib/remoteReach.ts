@@ -37,6 +37,13 @@ function kindOf(ip: string, scope: string): ReachKind | null {
   return null;
 }
 
+/** Kind of a bare IPv4 address (private ranges count as LAN). */
+export function kindOfAddress(ip: string): ReachKind {
+  if (isTailscale(ip)) return "tailscale";
+  const [a, b] = ip.split(".").map(Number);
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ? "lan" : "public";
+}
+
 const ORDER: Record<ReachKind, number> = { lan: 0, tailscale: 1, public: 2 };
 
 /** IPv4 addresses worth trying, from the dashboard's network list. */
