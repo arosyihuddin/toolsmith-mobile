@@ -140,6 +140,9 @@ adalah versi mobile dengan export yang sama.
     adb install -r android/app/build/outputs/apk/release/app-release.apk
 
 Build release memakai debug keystore bawaan dan hanya untuk tes, bukan untuk Play Store.
+Versi APK (versionName dan versionCode) dibaca dari `app.json` saat build lewat
+plugin `plugins/with-app-json-version.js`, jadi untuk rilis cukup naikkan `version`
+dan `android.versionCode` di `app.json` (serta `version` di `package.json`).
 Untuk iOS, pakai EAS Build (`bun x eas build -p ios`) karena build lokal butuh Mac.
 
 ### Fitur lengkap

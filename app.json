@@ -70,7 +70,8 @@
             "./assets/fonts/Inter-Bold.ttf"
           ]
         }
-      ]
+      ],
+      "./plugins/with-app-json-version"
     ],
     "experiments": {
       "typedRoutes": true
