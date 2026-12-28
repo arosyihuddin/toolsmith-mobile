@@ -13,7 +13,7 @@
  */
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Hand, MoveVertical, RotateCw, X } from "lucide-react-native";
+import { X } from "lucide-react-native";
 import type { ComponentType, Ref } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +21,9 @@ import { ActivityIndicator, Linking, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewProps } from "react-native-webview";
 import { useResource } from "../src/hooks/useResource";
+import { tr } from "../src/i18n";
 import { ONE_FINGER_SCROLL_JS } from "../src/remote/one-finger-scroll";
+import { viewerControlsJs } from "../src/remote/viewer-controls";
 import { remoteDesktopApi } from "../src/shared/api";
 import { runtimeUrl } from "../src/shared/runtime-url";
 import { space } from "../src/theme";
@@ -68,21 +70,27 @@ export default function RemoteViewerScreen() {
   const host = hostOf(url);
   // One-finger drag scrolls the remote screen (default) or pans the local view (TailRemote's own behaviour).
   const [oneFingerScroll, setOneFingerScroll] = useState(true);
-  const initialScroll = useRef(true);
   const [prefLoaded, setPrefLoaded] = useState(false);
   useEffect(() => {
     SecureStore.getItemAsync(SCROLL_PREF).then((v) => {
       const on = v !== "0";
-      initialScroll.current = on;
       setOneFingerScroll(on);
     }).catch(() => undefined).finally(() => setPrefLoaded(true));
   }, []);
-  const toggleScroll = () => {
-    const next = !oneFingerScroll;
-    setOneFingerScroll(next);
-    web.current?.injectJavaScript(`window.__tsmOneFingerScroll = ${next}; true;`);
-    void SecureStore.setItemAsync(SCROLL_PREF, next ? "1" : "0").catch(() => undefined);
+  // The scroll/pan toggle and Reload live inside TailRemote's own controls (see viewer-controls).
+  const onViewerMessage = (raw: string) => {
+    let msg: { type?: string; on?: boolean } | null = null;
+    try { msg = JSON.parse(raw); } catch { return; }
+    if (msg?.type === "scrollMode") {
+      const next = msg.on !== false;
+      setOneFingerScroll(next);
+      void SecureStore.setItemAsync(SCROLL_PREF, next ? "1" : "0").catch(() => undefined);
+    } else if (msg?.type === "reload") {
+      setLoading(true);
+      web.current?.reload();
+    }
   };
+  const controlsJs = viewerControlsJs({ scroll: tr("1 jari: scroll"), pan: tr("1 jari: geser"), reload: tr("Muat ulang") });
 
   return (
     <View style={{ flex: 1, backgroundColor: "#09090b" }}>
@@ -102,7 +110,8 @@ export default function RemoteViewerScreen() {
         <ViewerWebView
           ref={web}
           source={{ uri: url }}
-          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${initialScroll.current};` + ONE_FINGER_SCROLL_JS}
+          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${oneFingerScroll};` + ONE_FINGER_SCROLL_JS + controlsJs}
+          onMessage={(e) => onViewerMessage(e.nativeEvent.data)}
           style={{ flex: 1, backgroundColor: "#09090b" }}
           javaScriptEnabled
           domStorageEnabled
@@ -144,13 +153,6 @@ export default function RemoteViewerScreen() {
         </View>
       ) : null}
       <View style={{ position: "absolute", top: insets.top + space(2), right: insets.right + space(2), flexDirection: "row", gap: space(2) }}>
-        <Pressable onPress={toggleScroll} accessibilityLabel={oneFingerScroll ? "Geser satu jari: scroll" : "Geser satu jari: geser tampilan"} hitSlop={8} style={{ height: 36, paddingHorizontal: space(3), borderRadius: 18, backgroundColor: "rgba(0,0,0,0.45)", flexDirection: "row", alignItems: "center", gap: space(1.5) }}>
-          {oneFingerScroll ? <MoveVertical size={16} color="#fff" /> : <Hand size={16} color="#fff" />}
-          <Text size="xs" style={{ color: "#fff" }}>{oneFingerScroll ? "1 jari: scroll" : "1 jari: geser"}</Text>
-        </Pressable>
-        <Pressable onPress={() => web.current?.reload()} hitSlop={8} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" }}>
-          <RotateCw size={18} color="#fff" />
-        </Pressable>
         <Pressable onPress={() => router.back()} hitSlop={8} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" }}>
           <X size={20} color="#fff" />
         </Pressable>
