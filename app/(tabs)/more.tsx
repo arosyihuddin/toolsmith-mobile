@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useI18n, type LangPref } from "../../src/i18n";
 import { useFullscreen } from "../../src/ui/fullscreen";
 import { useUpdateCheck } from "../../src/lib/updates";
+import { Picker } from "../../src/ui/Picker";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { setBackgroundApprovals } from "../../src/approvals/BackgroundApprovals";
 import { useResource } from "../../src/hooks/useResource";
@@ -13,7 +14,7 @@ import { useSession } from "../../src/session/SessionProvider";
 import { profileApi } from "../../src/shared/api";
 import { errorMessage } from "../../src/shared/http";
 import { space, useTheme } from "../../src/theme";
-import { Badge, Card, IconTile, ListRow, Row, Screen, Segmented, SectionTitle, Skeleton, Text } from "../../src/ui";
+import { Badge, Card, IconTile, ListRow, Row, Screen, SectionTitle, Skeleton, Text } from "../../src/ui";
 
 type Tone = "accent" | "success" | "warning" | "info" | "default";
 type Item = { title: string; subtitle: string; href: Href; icon: typeof Plug; tone: Tone };
@@ -98,10 +99,8 @@ export default function MoreScreen() {
         <ListRow first icon={<IconTile><Server size={18} color={t.fgMuted} /></IconTile>} title="Instance" subtitle="Tambah, ubah, atau ganti runtime" onPress={() => router.push("/instances")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
         <ListRow icon={<IconTile><Fingerprint size={18} color={t.fgMuted} /></IconTile>} title="Kunci biometrik" subtitle="Sidik jari / Face ID saat membuka app" trailing={<Switch value={session.biometric} onValueChange={(v) => void toggleBiometric(v)} trackColor={{ true: t.accent }} />} />
         <ListRow icon={<IconTile><Expand size={18} color={t.fgMuted} /></IconTile>} title="Layar penuh" subtitle="Sembunyikan status bar dan tombol navigasi HP" trailing={<Switch value={screen.fullscreen} onValueChange={screen.setFullscreen} trackColor={{ true: t.accent }} />} />
-        <ListRow icon={<IconTile><Languages size={18} color={t.fgMuted} /></IconTile>} title="Bahasa" subtitle="Bahasa tampilan app" />
-        <View style={{ paddingHorizontal: space(2), paddingBottom: space(2) }}>
-          <Segmented<LangPref> value={i18n.pref} onChange={i18n.setPref} options={[{ value: "system", label: "Ikuti sistem" }, { value: "id", label: "Indonesia" }, { value: "en", label: "English" }]} />
-        </View>
+        <ListRow icon={<IconTile><Languages size={18} color={t.fgMuted} /></IconTile>} title="Bahasa" subtitle="Bahasa tampilan app"
+          trailing={<Picker<LangPref> inline sheetTitle="Bahasa" value={i18n.pref} onChange={i18n.setPref} options={[{ value: "system", label: "Ikuti sistem" }, { value: "id", label: "Indonesia" }, { value: "en", label: "English" }]} />} />
         {approvalWatcher.available ? (
           <ListRow icon={<IconTile><BellRing size={18} color={t.fgMuted} /></IconTile>} title="Notifikasi approval" subtitle="Tampilkan approval di notifikasi HP walau app ditutup" trailing={<Switch value={bgApprovals} onValueChange={(v) => void toggleBgApprovals(v)} trackColor={{ true: t.accent }} />} />
         ) : null}
