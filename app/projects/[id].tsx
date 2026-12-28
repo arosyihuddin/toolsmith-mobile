@@ -94,10 +94,27 @@ export default function ProjectDetailScreen() {
     Alert.alert(title, body, [{ text: "Batal", style: "cancel" }, { text: "Hapus", style: "destructive", onPress: () => mutate(run) }]);
 
   const openTodos = data ? data.todos.filter((x) => x.status !== "completed").length : 0;
+  const removeProject = () => Alert.alert("Hapus proyek?", "Konteks proyek (catatan, todo, aktivitas) akan dihapus. File di folder tidak disentuh.", [
+    { text: "Batal", style: "cancel" },
+    { text: "Hapus", style: "destructive", onPress: () => void attempt(async () => { await projectsApi.remove(id); router.back(); }) },
+  ]);
+  const TODO_GROUPS: { status: ProjectTodoStatus; title: string }[] = [
+    { status: "in_progress", title: "Sedang dikerjakan" },
+    { status: "pending", title: "Belum dikerjakan" },
+    { status: "completed", title: "Selesai" },
+  ];
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
-      <Stack.Screen options={{ title: p?.name ?? "Proyek" }} />
+      <Stack.Screen options={{
+        title: p?.name ?? "Proyek",
+        headerRight: p ? () => (
+          <Row style={{ gap: space(5) }}>
+            <Pressable hitSlop={10} accessibilityLabel="Sunting proyek" onPress={openEdit}><Pencil size={19} color={t.accent} /></Pressable>
+            <Pressable hitSlop={10} accessibilityLabel="Hapus proyek" onPress={removeProject}><Trash2 size={19} color={t.danger} /></Pressable>
+          </Row>
+        ) : undefined,
+      }} />
       {error ? <Notice text={error} /> : null}
       {data && p ? (
         <>
@@ -112,10 +129,10 @@ export default function ProjectDetailScreen() {
 
           {tab === "overview" ? (
             <>
-              <SectionHeader title={p.name} subtitle={p.root} action={<Button title="Sunting" size="sm" icon={<Pencil size={14} color={t.accent} />} onPress={openEdit} />} />
+              <SectionHeader title={p.name} subtitle={p.root} />
               <Card>
                 <Text size="sm" tone="muted" weight="500">Ringkasan proyek</Text>
-                {p.summary.trim() ? <Text size="sm" selectable>{p.summary}</Text> : <Text size="sm" tone="subtle">Belum ada ringkasan. Ketuk Sunting untuk menulisnya.</Text>}
+                {p.summary.trim() ? <Text size="sm" selectable>{p.summary}</Text> : <Text size="sm" tone="subtle">Belum ada ringkasan. Ketuk ikon pensil di atas untuk menulisnya.</Text>}
                 {p.summaryUpdatedAt ? <Text size="xs" tone="faint">Diubah {timeAgo(p.summaryUpdatedAt)}{p.summaryUpdatedBy ? " oleh " + p.summaryUpdatedBy : ""}</Text> : null}
                 <Button title="Simpan juga ke AGENTS.md" size="sm" icon={<FileText size={14} color={t.accent} />} disabled={!p.summary.trim()} onPress={() => Alert.alert(
                   "Simpan ringkasan ke AGENTS.md?",
@@ -130,10 +147,6 @@ export default function ProjectDetailScreen() {
                   <Mono text={d.content} maxLines={80} />
                 </Card>
               ))}
-              <Button title="Hapus proyek" variant="danger" onPress={() => Alert.alert("Hapus proyek?", "Konteks proyek (catatan, todo, aktivitas) akan dihapus. File di folder tidak disentuh.", [
-                { text: "Batal", style: "cancel" },
-                { text: "Hapus", style: "destructive", onPress: () => void attempt(async () => { await projectsApi.remove(id); router.back(); }) },
-              ])} />
             </>
           ) : null}
 
@@ -155,20 +168,35 @@ export default function ProjectDetailScreen() {
 
           {tab === "todos" ? (
             <>
-              <SectionHeader title="Todo" subtitle={`${openTodos} terbuka · ${data.todos.length - openTodos} selesai`} action={<AddButton onPress={openTodo} />} />
+              <SectionHeader title="Todo" subtitle={`${data.todos.filter((x) => x.status === "in_progress").length} dikerjakan · ${data.todos.filter((x) => x.status === "pending").length} belum · ${data.todos.length - openTodos} selesai`} action={<AddButton onPress={openTodo} />} />
               {data.todos.length === 0 ? <EmptyState title="Belum ada todo" body="Tambahkan pekerjaan yang perlu diselesaikan di proyek ini." /> : (
-                <Card>
-                  {[...data.todos].sort((a, b) => a.position - b.position).map((x: ProjectTodo, i) => (
-                    <ListRow
-                      key={x.id}
-                      first={i === 0}
-                      icon={<Pressable hitSlop={8} onPress={() => mutate(() => projectsApi.updateTodo(id, x.id, { status: nextStatus[x.status] }))}><TodoIcon status={x.status} /></Pressable>}
-                      title={x.title}
-                      subtitle={x.updatedBy ? `${x.updatedBy} · ${timeAgo(x.updatedAt)}` : timeAgo(x.updatedAt)}
-                      trailing={<Pressable hitSlop={10} onPress={() => confirmRemove("Hapus todo?", x.title, () => projectsApi.removeTodo(id, x.id))}><Trash2 size={16} color={t.fgSubtle} /></Pressable>}
-                    />
-                  ))}
-                </Card>
+                <>
+                  {TODO_GROUPS.map((g) => {
+                    const items = data.todos.filter((x) => x.status === g.status).sort((a, b) => a.position - b.position);
+                    if (!items.length) return null;
+                    return (
+                      <View key={g.status} style={{ gap: space(2) }}>
+                        <Row style={{ paddingHorizontal: space(1) }}>
+                          <TodoIcon status={g.status} />
+                          <Text size="sm" weight="600" style={{ flex: 1 }}>{g.title}</Text>
+                          <Text size="xs" tone="faint">{items.length}</Text>
+                        </Row>
+                        <Card>
+                          {items.map((x: ProjectTodo, i) => (
+                            <ListRow
+                              key={x.id}
+                              first={i === 0}
+                              icon={<Pressable hitSlop={8} onPress={() => mutate(() => projectsApi.updateTodo(id, x.id, { status: nextStatus[x.status] }))}><TodoIcon status={x.status} /></Pressable>}
+                              title={x.title}
+                              subtitle={x.updatedBy ? `${x.updatedBy} · ${timeAgo(x.updatedAt)}` : timeAgo(x.updatedAt)}
+                              trailing={<Pressable hitSlop={10} onPress={() => confirmRemove("Hapus todo?", x.title, () => projectsApi.removeTodo(id, x.id))}><Trash2 size={16} color={t.fgSubtle} /></Pressable>}
+                            />
+                          ))}
+                        </Card>
+                      </View>
+                    );
+                  })}
+                </>
               )}
               {data.todos.length ? <Text size="xs" tone="faint">Ketuk ikon bulat untuk mengganti status: belum → dikerjakan → selesai.</Text> : null}
             </>

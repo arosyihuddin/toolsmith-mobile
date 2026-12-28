@@ -644,7 +644,7 @@ export const EN: Record<string, string> = {
   "Ditutup": "Closed",
   "Sunting": "Edit",
   "Sunting proyek": "Edit project",
-  "Belum ada ringkasan. Ketuk Sunting untuk menulisnya.": "No summary yet. Tap Edit to write one.",
+  "Belum ada ringkasan. Ketuk ikon pensil di atas untuk menulisnya.": "No summary yet. Tap the pencil icon above to write one.",
   "Catatan handoff antar agent": "Handoff notes between agents",
   "Belum ada serah terima": "No handoffs yet",
   "Catat apa yang sudah selesai dan langkah berikutnya untuk agent lain.": "Write down what is done and the next steps for other agents.",
@@ -849,6 +849,8 @@ export const EN: Record<string, string> = {
   "Pemakaian memori": "Memory usage",
   "Yang dihitung systemd untuk service Toolsmith, dirinci per bagian.": "What systemd counts for the Toolsmith service, part by part.",
   "Dimulai lewat Toolsmith lalu lepas dari perintahnya, jadi tidak muncul di daftar proses. Menghentikannya aman jika Anda tidak sedang memakainya.": "Started through Toolsmith and then detached from their command, so they are not in the process list. Stopping them is safe if you are not using them.",
+  "Sedang dikerjakan": "In progress",
+  "Belum dikerjakan": "To do",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */
@@ -971,4 +973,6 @@ export const EN_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^(\d+)j (\d+)m$/, "$1h $2m"],
   [/^(\d+)d$/, "$1s"],
   [/^(\d+)× restart$/, "$1× restarts"],
+  [/^(\d+) dikerjakan$/, "$1 in progress"],
+  [/^(\d+) belum$/, "$1 to do"],
 ];
