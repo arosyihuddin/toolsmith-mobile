@@ -211,7 +211,7 @@ export const EN: Record<string, string> = {
   "Supaya approval tetap masuk saat layar mati, izinkan Toolsmith berjalan tanpa dibatasi optimasi baterai.": "To keep receiving approvals while the screen is off, let Toolsmith run without battery optimisation limits.",
 
   // ── Setup / instances / lock
-  "Kelola Toolsmith MCP dari HP lewat Tailscale.": "Manage Toolsmith MCP from your phone over Tailscale.",
+  "Kelola Toolsmith MCP dari HP.": "Manage Toolsmith MCP from your phone.",
   "Terhubung langsung ke runtime di komputermu, tanpa server perantara.": "Connects straight to the runtime on your computer, no server in between.",
   "Token disimpan terenkripsi di perangkat ini (Keystore / Keychain).": "The token is stored encrypted on this device (Keystore / Keychain).",
   "Tambah instance": "Add instance",
@@ -220,12 +220,12 @@ export const EN: Record<string, string> = {
   "Hapus instance?": "Delete instance?",
   "Gagal menyimpan instance.": "Could not save the instance.",
   "Alamat runtime": "Runtime address",
-  "IP Tailscale + port Toolsmith (default 48766), atau https://nama.ts.net.": "Tailscale IP + Toolsmith port (default 48766), or https://name.ts.net.",
+  "Alamat https (domain, tunnel atau https://nama.ts.net), atau IP Tailscale/jaringan lokal + port Toolsmith, mis. 100.x.y.z:48766.": "An https address (domain, tunnel or https://name.ts.net), or a Tailscale/local network IP with the Toolsmith port, e.g. 100.x.y.z:48766.",
   "Token API": "API token",
   "Token API wajib diisi.": "The API token is required.",
   "Kosongkan untuk memakai token lama": "Leave empty to keep the current token",
   "Dari security.api_token di ~/.toolsmith/config/config.yml. Disimpan terenkripsi di perangkat ini.": "From security.api_token in ~/.toolsmith/config/config.yml. Stored encrypted on this device.",
-  "App menghubungi runtime langsung lewat Tailscale untuk memeriksa alamat dan token sebelum menyimpan.": "The app contacts the runtime over Tailscale to check the address and token before saving.",
+  "App menghubungi runtime langsung di alamat itu untuk memeriksa alamat dan token sebelum menyimpan. HTTP biasa hanya bisa untuk IP Tailscale atau jaringan lokal.": "The app contacts the runtime at that address to check it and the token before saving. Plain HTTP works only for Tailscale or local network IPs.",
   "Toolsmith terkunci": "Toolsmith is locked",
   "Buka kunci": "Unlock",
   "Buka Toolsmith": "Unlock Toolsmith",
@@ -237,7 +237,7 @@ export const EN: Record<string, string> = {
   "Token ditolak runtime. Periksa token API instance ini.": "The runtime rejected the token. Check this instance's API token.",
   "HTTP biasa hanya diizinkan untuk alamat Tailscale atau jaringan lokal. Gunakan https://.": "Plain HTTP is only allowed for Tailscale or local network addresses. Use https://.",
   "Port pada URL tidak valid.": "The port in the URL is invalid.",
-  "URL tidak valid. Contoh: 100.x.y.z:48766 atau https://nama-server.ts.net": "Invalid URL. Example: 100.x.y.z:48766 or https://server-name.ts.net",
+  "URL tidak valid. Contoh: https://toolsmith.contoh.com atau 100.x.y.z:48766": "Invalid URL. Example: https://toolsmith.example.com or 100.x.y.z:48766",
   "Belum ada instance yang dipilih.": "No instance selected.",
 
   // ── Tools
@@ -518,7 +518,7 @@ export const EN: Record<string, string> = {
   "Belum ada sesi terminal": "No terminal sessions yet",
   "Terminal proyek berjalan di folder proyek.": "Project terminals run in the project folder.",
   "Sesi sudah selesai.": "The session has ended.",
-  "Koneksi terminal gagal. Pastikan Tailscale aktif.": "Terminal connection failed. Make sure Tailscale is on.",
+  "Koneksi terminal gagal. Pastikan server bisa dijangkau dari HP ini.": "Terminal connection failed. Make sure this phone can reach the server.",
   "Terminal error": "Terminal error",
   "Input terminal": "Terminal input",
 

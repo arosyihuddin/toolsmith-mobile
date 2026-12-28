@@ -42,9 +42,9 @@ export function InstanceForm({
           label="Alamat runtime"
           value={baseUrl}
           onChangeText={setBaseUrl}
-          placeholder="100.x.y.z:48766"
+          placeholder="https://toolsmith.contoh.com"
           keyboardType="url"
-          hint="IP Tailscale + port Toolsmith (default 48766), atau https://nama.ts.net."
+          hint="Alamat https (domain, tunnel atau https://nama.ts.net), atau IP Tailscale/jaringan lokal + port Toolsmith, mis. 100.x.y.z:48766."
         />
         <Field
           label="Token API"
@@ -58,7 +58,7 @@ export function InstanceForm({
         <Button title={submitLabel} variant="primary" onPress={submit} loading={busy} disabled={!baseUrl.trim() || (!editing && !credential.trim())} />
       </Card>
       {error ? <Notice text={error} /> : null}
-      <Text size="xs" tone="faint" style={{ lineHeight: 17 }}>App menghubungi runtime langsung lewat Tailscale untuk memeriksa alamat dan token sebelum menyimpan.</Text>
+      <Text size="xs" tone="faint" style={{ lineHeight: 17 }}>App menghubungi runtime langsung di alamat itu untuk memeriksa alamat dan token sebelum menyimpan. HTTP biasa hanya bisa untuk IP Tailscale atau jaringan lokal.</Text>
     </>
   );
 }

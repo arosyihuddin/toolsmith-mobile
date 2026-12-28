@@ -65,7 +65,7 @@ export function normaliseServerUrl(input: string): string {
   }
   // React Native's URL polyfill is incomplete, so parse by hand.
   const match = /^(https?):\/\/([^/?#@\s]+)(\/[^?#\s]*)?$/i.exec(value);
-  if (!match) throw new Error("URL tidak valid. Contoh: 100.x.y.z:48766 atau https://nama-server.ts.net");
+  if (!match) throw new Error("URL tidak valid. Contoh: https://toolsmith.contoh.com atau 100.x.y.z:48766");
   const scheme = match[1].toLowerCase();
   const authority = match[2].toLowerCase();
   const path = (match[3] ?? "").replace(/\/+$/, "");

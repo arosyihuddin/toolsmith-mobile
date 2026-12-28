@@ -154,7 +154,7 @@ export function TerminalView({ id, onExit }: { id: string; onExit?: () => void }
       else if (payload.type === "exit") { setStatus("exited"); onExit?.(); }
       else if (payload.type === "error") setError(payload.message ?? payload.data ?? "Terminal error");
     };
-    ws.onerror = () => { if (socket.current === ws) setError("Koneksi terminal gagal. Pastikan Tailscale aktif."); };
+    ws.onerror = () => { if (socket.current === ws) setError("Koneksi terminal gagal. Pastikan server bisa dijangkau dari HP ini."); };
     ws.onclose = () => { if (socket.current === ws) setStatus((s) => (s === "exited" ? s : "closed")); };
   }, [id]);
 

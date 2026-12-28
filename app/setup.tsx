@@ -27,7 +27,7 @@ export default function SetupScreen() {
             <View style={{ alignItems: "center", gap: space(2), marginTop: space(10), marginBottom: space(2) }}>
               <Logo size={64} />
               <Text size="title" weight="700" style={{ marginTop: space(3) }}>Toolsmith</Text>
-              <Text tone="subtle" style={{ textAlign: "center" }}>Kelola Toolsmith MCP dari HP lewat Tailscale.</Text>
+              <Text tone="subtle" style={{ textAlign: "center" }}>Kelola Toolsmith MCP dari HP.</Text>
             </View>
             <InstanceForm submitLabel="Hubungkan" onSubmit={async (input) => { await addInstance(input); }} />
             <View style={{ gap: space(3), marginTop: space(2) }}>
