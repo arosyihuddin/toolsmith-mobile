@@ -8,8 +8,10 @@ import { ApprovalsProvider } from "../src/approvals/ApprovalsProvider";
 import { GlobalApprovalModal } from "../src/approvals/ApprovalViews";
 import { Loading } from "../src/ui";
 import { I18nProvider, tr } from "../src/i18n";
+import { FullscreenProvider, useFullscreen } from "../src/ui/fullscreen";
 
 const TITLES: Record<string, string> = {
+  about: "Tentang",
   approvals: "Approvals",
   logs: "Logs",
   tools: "Tools",
@@ -33,12 +35,13 @@ const TITLES: Record<string, string> = {
 function RootStack() {
   const { phase } = useSession();
   const t = useTheme();
+  const { fullscreen } = useFullscreen();
   if (phase === "loading") return <Loading />;
   const header = { headerShown: true, headerStyle: { backgroundColor: t.surface }, headerShadowVisible: false, headerTintColor: t.fg, headerTitleStyle: { fontWeight: "600" as const, fontSize: 17 }, headerBackButtonDisplayMode: "minimal" as const };
   const modal = { ...header, presentation: "modal" as const, headerStyle: { backgroundColor: t.surfaceRaised } };
   return (
     <>
-      <StatusBar style={t.dark ? "light" : "dark"} />
+      <StatusBar style={t.dark ? "light" : "dark"} hidden={fullscreen} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.surface } }}>
         <Stack.Protected guard={phase === "ready"}>
           <Stack.Screen name="(tabs)" />
@@ -65,6 +68,7 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
+      <FullscreenProvider>
       <ThemeProvider>
         <SessionProvider>
           <ApprovalsProvider>
@@ -74,6 +78,7 @@ export default function RootLayout() {
           </ApprovalsProvider>
         </SessionProvider>
       </ThemeProvider>
+      </FullscreenProvider>
     </SafeAreaProvider>
   );
 }
