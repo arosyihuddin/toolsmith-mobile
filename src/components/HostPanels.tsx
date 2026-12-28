@@ -162,8 +162,8 @@ export function StoragePanel({ system }: { system: SystemTelemetry }) {
 export function RuntimePanel({ system }: { system: SystemTelemetry }) {
   const t = useTheme();
   const runtimes = Object.entries(system.runtime ?? {});
-  const interfaces = system.network?.interfaces ?? [];
-  const up = interfaces.filter((n) => n.up).length;
+  // Older runtimes send only interface names and counts; those show no addresses.
+  const addresses = system.network?.addresses ?? [];
   const box = { borderRadius: radius.sm, backgroundColor: t.surface, paddingHorizontal: space(2.5), paddingVertical: space(2) };
   return (
     <Panel title="Runtime & Network" tag="LIVE">
@@ -180,17 +180,14 @@ export function RuntimePanel({ system }: { system: SystemTelemetry }) {
         ))}
       </View>
       <Row style={{ justifyContent: "space-between", marginTop: space(1) }}>
-        <Text size="xs" tone="faint" weight="600" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>Network interfaces</Text>
-        <Text size="xs" tone="faint">{up} / {interfaces.length} up</Text>
+        <Text size="xs" tone="faint" weight="600" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>Alamat IP</Text>
+        <Text size="xs" tone="faint">{addresses.length}</Text>
       </Row>
       <View style={{ gap: space(1.5) }}>
-        {interfaces.map((n) => (
-          <Row key={n.name} style={[box, { justifyContent: "space-between" }]}>
-            <Row style={{ gap: space(2), flexShrink: 1 }}>
-              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.up ? t.success : t.fgFaint }} />
-              <Text size="sm" numberOfLines={1} style={{ flexShrink: 1 }}>{n.name}</Text>
-            </Row>
-            <Text size="xs" tone="subtle">{(n.families ?? []).join(", ") || `${n.address_count} alamat`}</Text>
+        {addresses.length === 0 ? <Text size="sm" tone="subtle">Tidak ada alamat IP.</Text> : addresses.map((a) => (
+          <Row key={a.interface + a.address} style={[box, { justifyContent: "space-between" }]}>
+            <Text size="sm" numberOfLines={1} selectable style={{ flexShrink: 1, fontFamily: "monospace" }}>{a.address}</Text>
+            <Text size="xs" tone="subtle">{a.family}, {a.scope === "public" ? "publik" : "privat"}</Text>
           </Row>
         ))}
       </View>

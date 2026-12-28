@@ -9,7 +9,7 @@ import { space, useTheme } from "../../theme";
 import { FormSheet } from "../../ui/FormSheet";
 import { Button, Card, Field, Mono, Row, Text } from "../../ui";
 
-const ICONS: Record<ServerAction, typeof Play> = { start: Play, stop: Square, restart: RotateCw, reload: RefreshCcw, "compose-restart": RotateCw, "nginx-test": FlaskConical, "nginx-reload": RefreshCcw, "docker-prune": Square };
+const ICONS: Record<ServerAction, typeof Play> = { start: Play, stop: Square, restart: RotateCw, reload: RefreshCcw, "compose-restart": RotateCw, "nginx-test": FlaskConical, "nginx-reload": RefreshCcw, "docker-prune": Square, terminate: Square, kill: Square };
 
 function describe(item: ServerActionInfo, s: ServerService): string {
   const name = s.name;

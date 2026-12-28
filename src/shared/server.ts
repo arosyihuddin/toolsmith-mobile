@@ -72,7 +72,7 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return search.toString();
 };
 
-export type ServerAction = 'start' | 'stop' | 'restart' | 'reload' | 'compose-restart' | 'nginx-test' | 'nginx-reload' | 'docker-prune';
+export type ServerAction = 'start' | 'stop' | 'restart' | 'reload' | 'compose-restart' | 'nginx-test' | 'nginx-reload' | 'docker-prune' | 'terminate' | 'kill';
 export interface ServerActionInfo {
   action: ServerAction; label: string; danger: boolean; confirm: 'simple' | 'typed'; sudo: boolean; disabledReason?: string;
 }
@@ -81,6 +81,37 @@ export interface ServerActionRecord {
 }
 export interface ServerActionSettings { enabled: boolean; protected: string[]; sudoConfigured?: boolean }
 export interface DockerPrunePreview { danglingImages: number; danglingImageBytes: number; buildCacheEntries: number; buildCacheBytes: number }
+export interface TimerJob {
+  kind: 'timer'; id: string; scope: 'system' | 'user'; unit: string; description?: string; activates?: string;
+  schedule: string[]; nextAt?: string; lastAt?: string; result?: string; enabled?: boolean; active: boolean;
+}
+export interface CronJob { kind: 'cron'; id: string; source: string; user?: string; schedule: string; command: string; nextAt?: string }
+export interface ScheduleResult { timers: TimerJob[]; cron: CronJob[]; cronFolders: { path: string; period: string; scripts: string[] }[]; warnings: string[] }
+export interface Filesystem { device: string; type: string; totalBytes: number; usedBytes: number; availableBytes: number; mounts: string[]; inodesTotal?: number; inodesUsed?: number }
+export interface DockerDisk {
+  images: { count: number; bytes: number; reclaimableBytes: number };
+  containers: { count: number; bytes: number };
+  volumes: { count: number; bytes: number; unusedCount: number };
+  buildCache: { count: number; bytes: number; reclaimableBytes: number };
+}
+export interface FolderUsageResult { path: string; totalBytes?: number; folders: { path: string; bytes: number }[]; skipped: number }
+export interface UfwRule { to: string; action: string; from: string; comment?: string; v6: boolean }
+export interface FirewallStatus {
+  tool?: 'ufw' | 'firewalld' | 'nftables' | 'iptables'; installed: string[]; serviceActive?: boolean;
+  read: boolean; needsSudo: boolean; active?: boolean; defaults?: string; rules?: UfwRule[]; raw?: string; error?: string;
+}
+export interface CertificateInfo {
+  path: string; source: 'nginx' | 'letsencrypt'; sites: string[]; subject?: string; names: string[]; issuer?: string;
+  validFrom?: string; validTo?: string; daysLeft?: number; error?: string;
+}
+
+export interface SystemProcess {
+  pid: number; ppid: number; name: string; command: string; user: string; uid: number; state: string; threads: number;
+  cpuPercent?: number; memoryBytes: number; memoryPercent: number; startTicks: number; startedAt?: string;
+  unit?: string; container?: string; kernel: boolean; protectedReason?: string; critical: boolean;
+}
+export interface ProcessList { supported: boolean; processes: SystemProcess[]; memoryTotalBytes: number; cpuCount: number; canSignalOthers: boolean; selfUid: number; takenAt: string }
+
 const jsonBody = (method: string, body: unknown) => ({ method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 export const serverApi = {
@@ -104,6 +135,15 @@ export const serverApi = {
   availableActions: (id: string) => request<{ id: string; name: string; blockedReason?: string; actions: ServerActionInfo[] }>('/api/server/actions/available?' + qs({ id })),
   /** Resolves with the record also when the action itself failed; check `record.ok`. Throws only when it was refused. */
   runAction: (id: string, action: ServerAction, confirm?: string) => request<{ record: ServerActionRecord; output?: string }>('/api/server/actions/run', jsonBody('POST', { id, action, ...(confirm ? { confirm } : {}) })),
+  schedule: () => request<ScheduleResult>('/api/server/schedule'),
+  disk: () => request<{ filesystems: Filesystem[]; docker: DockerDisk | null }>('/api/server/disk'),
+  largestFolders: (path: string) => request<FolderUsageResult>('/api/server/disk/folders?' + qs({ path })),
+  firewall: (withRules = false) => request<FirewallStatus>('/api/server/security/firewall' + (withRules ? '?rules=1' : '')),
+  certificates: () => request<{ certificates: CertificateInfo[]; letsencryptReadable: boolean }>('/api/server/security/certificates'),
+  processes: () => request<ProcessList>('/api/server/processes'),
+  /** Resolves with the record also when sending the signal failed; throws only when it was refused. */
+  stopProcess: (target: { pid: number; startTicks: number }, signal: 'TERM' | 'KILL', confirm?: string) =>
+    request<{ record: ServerActionRecord; exited: boolean }>('/api/server/processes/stop', jsonBody('POST', { ...target, signal, ...(confirm ? { confirm } : {}) })),
   dockerPrunePreview: () => request<DockerPrunePreview>('/api/server/actions/docker-prune'),
   dockerPrune: () => request<{ record: ServerActionRecord }>('/api/server/actions/docker-prune', { method: 'POST' }),
 };
