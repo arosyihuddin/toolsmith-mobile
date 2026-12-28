@@ -1,4 +1,6 @@
+import { Trash2 } from "lucide-react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
@@ -19,7 +21,10 @@ export default function SkillDetailScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen options={{ title: name, headerRight: data ? () => <HeaderActions actions={[{ icon: Trash2, label: "Hapus skill", tone: "danger", onPress: () => Alert.alert("Hapus skill?", `${name} akan dihapus dari runtime.`, [
+        { text: "Batal", style: "cancel" },
+        { text: "Hapus", style: "destructive", onPress: () => void attempt(async () => { await skillsApi.remove(name); router.back(); }) },
+      ]) }]} /> : undefined }} />
       {error ? <Notice text={error} /> : null}
       {data ? (
         <>
@@ -51,10 +56,6 @@ export default function SkillDetailScreen() {
               {file.binary ? <Text tone="subtle">File biner ({bytes(file.size)}), tidak ditampilkan.</Text> : <Mono text={(file.text ?? "") + (file.truncated ? "\n… (terpotong)" : "")} />}
             </Card>
           ) : null}
-          <Button title="Hapus skill" variant="danger" onPress={() => Alert.alert("Hapus skill?", `${name} akan dihapus dari runtime.`, [
-            { text: "Batal", style: "cancel" },
-            { text: "Hapus", style: "destructive", onPress: () => void attempt(async () => { await skillsApi.remove(name); router.back(); }) },
-          ])} />
         </>
       ) : null}
     </Screen>

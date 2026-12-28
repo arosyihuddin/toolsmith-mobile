@@ -1,5 +1,7 @@
+import { ArrowLeft } from "lucide-react-native";
+import { Platform, Pressable } from "react-native";
 import { ApprovalWatcherSync } from "../src/approvals/BackgroundApprovals";
-import { Stack } from "expo-router";
+import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "../src/session/SessionProvider";
@@ -40,12 +42,27 @@ const TITLES: Record<string, string> = {
   profile: "Profil",
 };
 
+function HeaderBack() {
+  const t = useTheme();
+  return (
+    <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel={tr("Kembali")}
+      style={({ pressed }) => ({ marginLeft: -4, marginRight: 14, padding: 4, borderRadius: 20, opacity: pressed ? 0.5 : 1 })}>
+      <ArrowLeft size={22} color={t.fg} />
+    </Pressable>
+  );
+}
+
 function RootStack() {
   const { phase } = useSession();
   const t = useTheme();
   const { fullscreen } = useFullscreen();
   if (phase === "loading") return <Loading />;
-  const header = { headerShown: true, headerStyle: { backgroundColor: t.surface }, headerShadowVisible: false, headerTintColor: t.fg, headerTitleStyle: { fontWeight: "600" as const, fontSize: 17 }, headerBackButtonDisplayMode: "minimal" as const };
+  const header = {
+    headerShown: true, headerStyle: { backgroundColor: t.surface }, headerShadowVisible: false, headerTintColor: t.fg,
+    headerTitleStyle: { fontWeight: "600" as const, fontSize: 17 }, headerBackButtonDisplayMode: "minimal" as const,
+    // Android's own back button is 56dp wide with a further inset before the title; a slimmer one keeps the title close.
+    ...(Platform.OS === "android" ? { headerLeft: ({ canGoBack }: { canGoBack?: boolean }) => (canGoBack ? <HeaderBack /> : null) } : null),
+  };
   const modal = { ...header, presentation: "modal" as const, headerStyle: { backgroundColor: t.surfaceRaised } };
   return (
     <>

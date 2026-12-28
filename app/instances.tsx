@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
+import { HeaderActions } from "../src/ui/HeaderActions";
 import { Check, Pencil, Plus, Server, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
@@ -70,9 +71,9 @@ export default function InstancesScreen() {
   const { instances } = useSession();
   return (
     <Screen>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Plus, label: "Tambah instance", onPress: () => router.push("/instance-form") }]} /> }} />
       {instances.map((instance) => <InstanceRow key={instance.id} instance={instance} />)}
       <View style={{ marginTop: space(2) }}>
-        <Button title="Tambah instance" icon={<Plus size={18} color={t.fg} />} onPress={() => router.push("/instance-form")} />
       </View>
     </Screen>
   );

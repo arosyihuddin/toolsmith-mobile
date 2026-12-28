@@ -1,4 +1,6 @@
-import { router } from "expo-router";
+import { Plus } from "lucide-react-native";
+import { router, Stack } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { useState } from "react";
 import { RefreshControl } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
@@ -33,6 +35,7 @@ export default function ProjectsScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Plus, label: "Tambah proyek", onPress: () => setAdding(true) }]} /> }} />
       {error ? <Notice text={error} /> : null}
       {loading && !data ? <SkeletonList /> : null}
       {data && data.length === 0 ? <EmptyState title="Belum ada proyek" body="Proyek menyimpan konteks bersama (ringkasan, catatan handoff, todo) untuk semua agent." /> : null}
@@ -49,7 +52,6 @@ export default function ProjectsScreen() {
           ))}
         </Card>
       ) : null}
-      <Button title="Tambah proyek" onPress={() => setAdding(true)} />
       <FormSheet visible={adding} title="Proyek baru" onClose={close} confirmLabel="Buat" onConfirm={create} confirmDisabled={!root.trim()} busy={busy}>
           <Field label="Folder root" value={root} onChangeText={setRoot} placeholder="/path/ke/proyek" autoCapitalize="none" autoCorrect={false} autoFocus />
           <Field label="Nama" value={name} onChangeText={setName} placeholder="opsional, default nama folder" autoCapitalize="words" />

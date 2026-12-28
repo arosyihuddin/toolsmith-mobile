@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { Plus } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { RefreshControl } from "react-native";
@@ -21,6 +22,7 @@ export default function CredentialsScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Plus, label: "Tambah akun", disabled: data ? !data.encryptionConfigured : false, onPress: () => router.push("/credentials/form") }]} /> }} />
       {error ? <Notice text={error} /> : null}
       {data && !data.encryptionConfigured ? <Notice tone="warning" text="security.encryption_key belum diatur di runtime, jadi akun browser tidak bisa disimpan." /> : null}
       <SearchField value={query} onChangeText={setQuery} placeholder="Cari akun…" />
@@ -39,7 +41,6 @@ export default function CredentialsScreen() {
           ))}
         </Card>
       ) : null}
-      <Button title="Tambah akun" icon={<Plus size={18} color={t.fg} />} disabled={data ? !data.encryptionConfigured : false} onPress={() => router.push("/credentials/form")} />
     </Screen>
   );
 }

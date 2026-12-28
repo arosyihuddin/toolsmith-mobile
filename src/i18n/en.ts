@@ -851,6 +851,8 @@ export const EN: Record<string, string> = {
   "Dimulai lewat Toolsmith lalu lepas dari perintahnya, jadi tidak muncul di daftar proses. Menghentikannya aman jika Anda tidak sedang memakainya.": "Started through Toolsmith and then detached from their command, so they are not in the process list. Stopping them is safe if you are not using them.",
   "Sedang dikerjakan": "In progress",
   "Belum dikerjakan": "To do",
+  "Bersihkan riwayat": "Clear history",
+  "Cloudflare Quick Tunnel membuat alamat publik sementara untuk layanan lokal di komputer runtime.": "Cloudflare Quick Tunnel creates a temporary public address for a local service on the runtime computer.",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */
@@ -975,4 +977,5 @@ export const EN_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^(\d+)× restart$/, "$1× restarts"],
   [/^(\d+) dikerjakan$/, "$1 in progress"],
   [/^(\d+) belum$/, "$1 to do"],
+  [/^Cloudflare Quick Tunnel · (.+)$/, "Cloudflare Quick Tunnel · $1"],
 ];

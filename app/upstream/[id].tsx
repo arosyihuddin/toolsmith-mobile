@@ -1,4 +1,6 @@
+import { Pencil, RefreshCw, Trash2 } from "lucide-react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { useState } from "react";
 import { Alert, Pressable, RefreshControl, View } from "react-native";
 import { PermissionEditor } from "../../src/components/PermissionEditor";
@@ -65,7 +67,14 @@ export default function UpstreamDetailScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
-      <Stack.Screen options={{ title: data?.server.name ?? "Upstream" }} />
+      <Stack.Screen options={{
+        title: data?.server.name ?? "Upstream",
+        headerRight: data ? () => <HeaderActions actions={[
+          { icon: RefreshCw, label: "Hubungkan ulang", busy, onPress: () => void attempt(async () => { setBusy(true); try { await upstreamApi.reconnect(id); await refresh(); } finally { setBusy(false); } }) },
+          { icon: Pencil, label: "Ubah server", onPress: () => router.push({ pathname: "/upstream/form", params: { id } }) },
+          { icon: Trash2, label: "Hapus server", tone: "danger", onPress: remove },
+        ]} /> : undefined,
+      }} />
       {error ? <Notice text={error} /> : null}
       {data ? (
         <>
@@ -73,11 +82,6 @@ export default function UpstreamDetailScreen() {
             <Row><Badge label={data.server.status} tone={upstreamTone[data.server.status]} /><Text size="xs" tone="faint">{data.server.transport}</Text></Row>
             <Text size="sm" tone="muted" selectable>{data.server.transport === "stdio" ? [data.server.command, ...data.server.args].join(" ") : data.server.url}</Text>
             {data.server.lastError ? <Notice text={data.server.lastError} /> : null}
-            <Row style={{ flexWrap: "wrap", marginTop: space(1) }}>
-              <Button title="Hubungkan ulang" loading={busy} onPress={() => void attempt(async () => { setBusy(true); try { await upstreamApi.reconnect(id); await refresh(); } finally { setBusy(false); } })} />
-              <Button title="Ubah" onPress={() => router.push({ pathname: "/upstream/form", params: { id } })} />
-              <Button title="Hapus" variant="danger" onPress={remove} />
-            </Row>
           </Card>
           <Text size="sm" tone="subtle" weight="600">Tool ({data.tools.length})</Text>
           {data.tools.map((tool) => (

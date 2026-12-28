@@ -18,6 +18,7 @@ import { serverApi, type CustomLogFile, type LogLevel, type LogLine, type Server
 import { fonts, radius, space, useTheme } from "../../src/theme";
 import { FormSheet } from "../../src/ui/FormSheet";
 import { Picker } from "../../src/ui/Picker";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { Button, Card, Field, Notice, Row, SearchField, SkeletonRows, Switch, Text } from "../../src/ui";
 
 const MAX_SELECTED = 6;
@@ -338,13 +339,11 @@ export default function ServerLogsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.surface }}>
       <Stack.Screen options={{
-        headerRight: () => (
-          <Row style={{ gap: space(5) }}>
-            {nginxSelected ? <Pressable hitSlop={10} accessibilityLabel="Ringkasan access log" onPress={() => setSummary((v) => !v)}><ChartColumn size={19} color={summary ? t.accent : t.fgSubtle} /></Pressable> : null}
-            <Pressable hitSlop={10} accessibilityLabel="Bagikan hasil filter" onPress={share}><Share2 size={19} color={t.accent} /></Pressable>
-            <Pressable hitSlop={10} accessibilityLabel="Kosongkan tampilan" onPress={() => { setLines([]); pausedBuffer.current = []; setPausedCount(0); }}><Eraser size={19} color={t.accent} /></Pressable>
-          </Row>
-        ),
+        headerRight: () => <HeaderActions actions={[
+          { icon: ChartColumn, label: "Ringkasan access log", hidden: !nginxSelected, onPress: () => setSummary((v) => !v) },
+          { icon: Share2, label: "Bagikan hasil filter", onPress: share },
+          { icon: Eraser, label: "Kosongkan tampilan", onPress: () => { setLines([]); pausedBuffer.current = []; setPausedCount(0); } },
+        ]} />,
       }} />
       {toolbar}
       {selected?.length && loading ? <View style={{ padding: space(4) }}><SkeletonRows rows={12} /></View> : null}

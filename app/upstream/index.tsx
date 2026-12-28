@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { Plus } from "lucide-react-native";
 import { RefreshControl, View } from "react-native";
 import { useResource } from "../../src/hooks/useResource";
@@ -17,6 +18,7 @@ export default function UpstreamScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Plus, label: "Tambah server", onPress: () => router.push("/upstream/form") }]} /> }} />
       {error ? <Notice text={error} /> : null}
       {loading && !data ? <SkeletonList /> : null}
       {data && data.length === 0 ? <EmptyState title="Belum ada upstream MCP" body="Hubungkan server MCP lain agar tool-nya tersedia lewat Toolsmith." /> : null}
@@ -39,7 +41,6 @@ export default function UpstreamScreen() {
           ))}
         </Card>
       ) : null}
-      <Button title="Tambah server" icon={<Plus size={18} color={t.fg} />} onPress={() => router.push("/upstream/form")} />
     </Screen>
   );
 }

@@ -1,4 +1,6 @@
+import { Trash2 } from "lucide-react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { lines } from "../../src/lib/format";
@@ -48,7 +50,7 @@ export default function CredentialFormScreen() {
   if (!loaded) return <Loading />;
   return (
     <Screen>
-      <Stack.Screen options={{ title: id ? "Ubah akun" : "Tambah akun" }} />
+      <Stack.Screen options={{ title: id ? "Ubah akun" : "Tambah akun", headerRight: id ? () => <HeaderActions actions={[{ icon: Trash2, label: "Hapus akun", tone: "danger", onPress: remove }]} /> : undefined }} />
       <Card>
         <Field label="Label" value={label} onChangeText={setLabel} autoCapitalize="words" placeholder="Nama akun" />
         <Field label="Nama (ID untuk agent)" value={name} onChangeText={setName} placeholder={slug(label) || "nama-akun"} />
@@ -63,7 +65,6 @@ export default function CredentialFormScreen() {
       </Card>
       {error ? <Notice text={error} /> : null}
       <Button title="Simpan" variant="primary" onPress={save} loading={busy} disabled={!label.trim() || !username.trim() || !lines(domains).length || (!id && !password)} />
-      {id ? <Button title="Hapus akun" variant="danger" onPress={remove} /> : null}
     </Screen>
   );
 }

@@ -1,4 +1,6 @@
-import { ShieldCheck, ShieldX } from "lucide-react-native";
+import { Stack } from "expo-router";
+import { Eraser, ShieldCheck, ShieldX } from "lucide-react-native";
+import { HeaderActions } from "../src/ui/HeaderActions";
 import { Alert, RefreshControl } from "react-native";
 import { useState } from "react";
 import { useApprovals } from "../src/approvals/ApprovalsProvider";
@@ -19,13 +21,14 @@ export default function ApprovalsScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void reload().finally(() => setRefreshing(false)); }} tintColor={t.fgSubtle} />}>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Eraser, label: "Bersihkan riwayat", hidden: !history.length, onPress: () => Alert.alert("Bersihkan riwayat approval?", undefined, [{ text: "Batal", style: "cancel" }, { text: "Bersihkan", style: "destructive", onPress: () => void clearHistory().catch((e) => Alert.alert("Gagal", errorMessage(e, "Gagal"))) }]) }]} /> }} />
       {error ? <Notice text={error} /> : null}
       {!loaded ? <SkeletonList rows={3} /> : null}
       {loaded && pending.length === 0 ? <EmptyState icon={<ShieldCheck size={26} color={t.success} strokeWidth={1.8} />} title="Semua beres" body="Tidak ada permintaan tool yang menunggu persetujuan." /> : null}
       {pending.map((a) => <Card key={a.id} style={{ borderColor: a.risk === "high" ? t.dangerTint : t.line }}><ApprovalDetail approval={a} /></Card>)}
       {history.length ? (
         <>
-          <SectionTitle title="Riwayat" action={<Button size="sm" title="Bersihkan" variant="ghost" onPress={() => Alert.alert("Bersihkan riwayat approval?", undefined, [{ text: "Batal", style: "cancel" }, { text: "Bersihkan", style: "destructive", onPress: () => void clearHistory().catch((e) => Alert.alert("Gagal", errorMessage(e, "Gagal"))) }])} />} />
+          <SectionTitle title="Riwayat" />
           <Card style={{ paddingVertical: space(2) }}>
             {history.map((a, i) => (
               <ListRow key={a.id} first={i === 0}

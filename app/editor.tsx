@@ -1,6 +1,8 @@
 import { File, Paths } from "expo-file-system";
 import { Stack, useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
+import { Save, Share2, Undo2 } from "lucide-react-native";
+import { HeaderActions } from "../src/ui/HeaderActions";
 import { useEffect, useMemo, useState } from "react";
 import { Image, ScrollView, View } from "react-native";
 import { RNText } from "../src/i18n/text";
@@ -79,7 +81,7 @@ function PreviewView({ path }: { path: string }) {
       ) : (
         <Notice tone="info" text={`Pratinjau ${kind ?? "file"} tidak ditampilkan di app. Unduh untuk membuka dengan aplikasi lain.`} />
       )}
-      <Button title="Unduh & bagikan" loading={busy} onPress={download} />
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[{ icon: Share2, label: "Unduh & bagikan", busy, onPress: download }]} /> }} />
     </>
   );
 }
@@ -96,12 +98,12 @@ function TextEditor({ path }: { path: string }) {
   const dirty = content !== saved;
   return (
     <>
+      <Stack.Screen options={{ headerRight: () => <HeaderActions actions={[
+        { icon: Undo2, label: "Kembalikan", disabled: !dirty, onPress: () => setContent(saved) },
+        { icon: Save, label: "Simpan file", disabled: !dirty || tooLarge, busy, onPress: () => void attempt(async () => { setBusy(true); try { await workspaceApi.writeFile(path, content); setSaved(content); } finally { setBusy(false); } }) },
+      ]} /> }} />
       {tooLarge ? <Notice tone="warning" text="File besar, dibuka hanya-baca." /> : null}
       <CodeInput value={content} onChangeText={setContent} editable={!tooLarge} style={{ minHeight: 420 }} />
-      <Row>
-        <View style={{ flex: 1 }}><Button title="Kembalikan" disabled={!dirty} onPress={() => setContent(saved)} /></View>
-        <View style={{ flex: 1 }}><Button title="Simpan" variant="primary" disabled={!dirty || tooLarge} loading={busy} onPress={() => void attempt(async () => { setBusy(true); try { await workspaceApi.writeFile(path, content); setSaved(content); } finally { setBusy(false); } })} /></View>
-      </Row>
     </>
   );
 }

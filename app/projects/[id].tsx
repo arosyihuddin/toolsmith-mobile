@@ -10,6 +10,7 @@ import { projectsApi, skillsApi } from "../../src/shared/api";
 import type { ProjectNote, ProjectTodo, ProjectTodoStatus } from "../../src/shared/types";
 import { space, useTheme } from "../../src/theme";
 import { FormSheet } from "../../src/ui/FormSheet";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { Badge, Button, Card, CodeInput, EmptyState, Field, ListRow, Loading, Mono, Notice, Row, Screen, Segmented, Text, Switch } from "../../src/ui";
 
 type Tab = "overview" | "brain" | "notes" | "todos" | "skills" | "activity";
@@ -108,12 +109,10 @@ export default function ProjectDetailScreen() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
       <Stack.Screen options={{
         title: p?.name ?? "Proyek",
-        headerRight: p ? () => (
-          <Row style={{ gap: space(5) }}>
-            <Pressable hitSlop={10} accessibilityLabel="Sunting proyek" onPress={openEdit}><Pencil size={19} color={t.accent} /></Pressable>
-            <Pressable hitSlop={10} accessibilityLabel="Hapus proyek" onPress={removeProject}><Trash2 size={19} color={t.danger} /></Pressable>
-          </Row>
-        ) : undefined,
+        headerRight: p ? () => <HeaderActions actions={[
+          { icon: Pencil, label: "Sunting proyek", onPress: openEdit },
+          { icon: Trash2, label: "Hapus proyek", tone: "danger", onPress: removeProject },
+        ]} /> : undefined,
       }} />
       {error ? <Notice text={error} /> : null}
       {data && p ? (

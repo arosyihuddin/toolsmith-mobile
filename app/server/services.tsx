@@ -11,6 +11,7 @@ import { errorMessage } from "../../src/shared/http";
 import { serverApi, type ServerOverview, type ServerService, type ServiceSource } from "../../src/shared/server";
 import { space, useTheme } from "../../src/theme";
 import { Picker } from "../../src/ui/Picker";
+import { HeaderActions } from "../../src/ui/HeaderActions";
 import { Card, EmptyState, Notice, Row, Screen, SearchField, Segmented, SkeletonList, Switch, Text } from "../../src/ui";
 
 type StatusFilter = "all" | "running" | "problem" | "stopped";
@@ -89,12 +90,10 @@ export default function ServicesScreen() {
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={t.fgSubtle} />}>
       <Stack.Screen options={{
-        headerRight: () => (
-          <Row style={{ gap: space(5) }}>
-            {overview?.sources.docker.available ? <Pressable hitSlop={10} accessibilityLabel="Bersihkan Docker" onPress={() => setCleanup(true)}><Trash2 size={19} color={t.accent} /></Pressable> : null}
-            <Pressable hitSlop={10} accessibilityLabel="Riwayat aksi" onPress={() => router.push("/server/history")}><History size={19} color={t.accent} /></Pressable>
-          </Row>
-        ),
+        headerRight: () => <HeaderActions actions={[
+          { icon: Trash2, label: "Bersihkan Docker", hidden: !overview?.sources.docker.available, onPress: () => setCleanup(true) },
+          { icon: History, label: "Riwayat aksi", onPress: () => router.push("/server/history") },
+        ]} />,
       }} />
       <SearchField value={query} onChangeText={setQuery} placeholder="Cari nama, image atau port…" />
       <Segmented<StatusFilter> value={status} onChange={setStatus} options={[
