@@ -287,6 +287,7 @@ export default function OverviewScreen() {
           <Text size="sm" tone="faint">·</Text>
           <Text size="sm" tone="subtle">{system.os?.pretty_name ?? system.os?.platform ?? "Host"}</Text>
           {system.uptime_seconds ? <><Text size="sm" tone="faint">·</Text><Text size="sm" tone="subtle">nyala {uptimeLabel(system.uptime_seconds)}</Text></> : null}
+          {service.version ? <><Text size="sm" tone="faint">·</Text><Text size="sm" tone="subtle">Toolsmith MCP v{service.version}</Text></> : null}
         </Row>
       </View>
       {dash.error ? <Notice text={dash.error} /> : null}

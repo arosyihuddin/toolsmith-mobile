@@ -2,6 +2,7 @@
 import { ChevronDown, ChevronRight, ChevronsDownUp, FilePlus, Folder, FolderOpen, FolderPlus, RefreshCw, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { SkeletonRows } from "../ui";
 import { tr } from "../i18n";
 import { RNText } from "../i18n/text";
 import { fileKind } from "../lib/file-icons";
@@ -281,7 +282,7 @@ export function ScmView({ vs, root, repo, files, error, loading, onRefresh, onOp
         <RNText style={{ marginLeft: 2, flex: 1, color: vs.sideBarFg, fontSize: 11, fontWeight: "700", letterSpacing: 0.4 }}>CHANGES{repo ? " · " + repo : ""}</RNText>
         {files ? <View style={{ minWidth: 18, height: 16, borderRadius: 8, paddingHorizontal: 5, backgroundColor: vs.activityBadge, alignItems: "center", justifyContent: "center" }}><RNText style={{ color: "#fff", fontSize: 10, fontWeight: "600" }}>{files.length}</RNText></View> : null}
       </View>
-      {loading && !files ? <ActivityIndicator style={{ marginTop: 16 }} color={vs.sideBarTitle} /> : null}
+      {loading && !files ? <SkeletonRows rows={5} color={vs.listHover} /> : null}
       {error ? <RNText style={{ color: vs.sideBarTitle, fontSize: 12, padding: 12 }}>{error}</RNText> : null}
       {files && files.length === 0 ? <RNText style={{ color: vs.sideBarTitle, fontSize: 12, padding: 12 }}>Tidak ada perubahan.</RNText> : null}
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>

@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ArrowUp, ChevronLeft, ChevronRight, Files, Folder, FolderOpen, GitBranch, Minus, Plus, Redo2, Save, Search, SquareTerminal, Undo2, X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { SkeletonRows } from "../../src/ui";
 import { RNText } from "../../src/i18n/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CodeEditorView, type CodeEditorHandle, type CursorInfo, type VimCommand } from "../../src/editor/CodeEditorView";
@@ -78,7 +79,7 @@ function Welcome({ vs, onOpen, onCancel }: { vs: VsTheme; onOpen: (path: string,
       </View>
       <View>
         <Heading text="Recent" />
-        {state.loading && !state.data ? <ActivityIndicator color={vs.sideBarTitle} style={{ alignSelf: "flex-start", margin: 8 }} /> : null}
+        {state.loading && !state.data ? <SkeletonRows rows={4} color={vs.listHover} /> : null}
         {state.data && !state.data.recents.length ? <RNText style={{ color: vs.sideBarTitle, fontSize: 13, paddingHorizontal: 8 }}>Belum ada folder yang dibuka.</RNText> : null}
         {state.data?.recents.slice(0, 8).map((r) => <Entry key={r.path} name={r.name} sub={displayPath(r.path)} right={timeAgo(r.openedAt)} onPress={() => onOpen(r.path, r.name)} />)}
       </View>
@@ -110,7 +111,7 @@ function Welcome({ vs, onOpen, onCancel }: { vs: VsTheme; onOpen: (path: string,
         </View>
         {/* folders */}
         <ScrollView style={{ maxHeight: twoCol ? 420 : 300 }} nestedScrollEnabled>
-          {listing.loading && !listing.data ? <ActivityIndicator color={vs.sideBarTitle} style={{ margin: 16 }} /> : null}
+          {listing.loading && !listing.data ? <SkeletonRows rows={7} color={vs.listHover} /> : null}
           {listing.error ? <RNText style={{ color: vs.gitD, fontSize: 12, padding: 12 }}>{listing.error}</RNText> : null}
           {folders.map((f) => (
             <Pressable key={f.name} onPress={() => setDir(joinPath(dir, f.name))} style={({ pressed }) => ({ height: 32, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, backgroundColor: pressed ? vs.listHover : "transparent" })}>
@@ -458,7 +459,7 @@ export default function CodeScreen() {
             <CodeEditorView ref={editor} onReady={() => setReady(true)} onDirty={onDirty} onCursor={(c) => { if (c.path === active || !active) setCursor(c); }} onVimMode={setVimMode} onVimCommand={onVimCommand} />
             {!activeTab && root !== null && !showChooser ? (
               <View style={[StyleSheet.absoluteFill, { backgroundColor: vs.editorBg, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }]}>
-                {loadingFile ? <ActivityIndicator color={vs.sideBarTitle} /> : (
+                {loadingFile ? <View style={{ alignSelf: "stretch", flex: 1 }}><SkeletonRows rows={12} color={vs.listHover} /></View> : (
                   <>
                     <Files size={64} color={vs.indentGuide} strokeWidth={1} />
                     <View style={{ gap: 8 }}>

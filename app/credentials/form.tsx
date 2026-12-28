@@ -50,12 +50,12 @@ export default function CredentialFormScreen() {
     <Screen>
       <Stack.Screen options={{ title: id ? "Ubah akun" : "Tambah akun" }} />
       <Card>
-        <Field label="Label" value={label} onChangeText={setLabel} autoCapitalize="words" placeholder="Toko Budi" />
-        <Field label="Nama (ID untuk agent)" value={name} onChangeText={setName} placeholder={slug(label) || "toko-budi"} />
+        <Field label="Label" value={label} onChangeText={setLabel} autoCapitalize="words" placeholder="Nama akun" />
+        <Field label="Nama (ID untuk agent)" value={name} onChangeText={setName} placeholder={slug(label) || "nama-akun"} />
         <Field label="Username / email" value={username} onChangeText={setUsername} autoComplete="off" />
         <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="off" placeholder={id ? "Kosongkan untuk mempertahankan" : ""} />
         <Text size="sm" tone="muted" weight="500">Domain (satu per baris)</Text>
-        <CodeInput value={domains} onChangeText={setDomains} style={{ minHeight: 70 }} placeholder="tokobudi.com" />
+        <CodeInput value={domains} onChangeText={setDomains} style={{ minHeight: 70 }} placeholder="example.com" />
         <Row style={{ justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}><Text>Sembunyikan username dari agent</Text></View>
           <Switch value={hideUsername} onValueChange={setHideUsername} />

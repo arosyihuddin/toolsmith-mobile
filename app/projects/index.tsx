@@ -51,7 +51,7 @@ export default function ProjectsScreen() {
       ) : null}
       <Button title="Tambah proyek" onPress={() => setAdding(true)} />
       <FormSheet visible={adding} title="Proyek baru" onClose={close} confirmLabel="Buat" onConfirm={create} confirmDisabled={!root.trim()} busy={busy}>
-          <Field label="Folder root" value={root} onChangeText={setRoot} placeholder="/home/era/Documents/Rosik/toolsmith" autoCapitalize="none" autoCorrect={false} autoFocus />
+          <Field label="Folder root" value={root} onChangeText={setRoot} placeholder="/path/ke/proyek" autoCapitalize="none" autoCorrect={false} autoFocus />
           <Field label="Nama" value={name} onChangeText={setName} placeholder="opsional, default nama folder" autoCapitalize="words" />
       </FormSheet>
     </Screen>

@@ -1,8 +1,10 @@
+import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
-import { Activity, BellRing, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
+import { Activity, BellRing, Expand, Info, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
 import { Alert, Switch, View } from "react-native";
 import { useState } from "react";
 import { useI18n, type LangPref } from "../../src/i18n";
+import { useFullscreen } from "../../src/ui/fullscreen";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { setBackgroundApprovals } from "../../src/approvals/BackgroundApprovals";
 import { useResource } from "../../src/hooks/useResource";
@@ -43,6 +45,7 @@ export default function MoreScreen() {
   const initials = (name || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   const i18n = useI18n();
+  const screen = useFullscreen();
   const [bgApprovals, setBgApprovals] = useState(() => approvalWatcher.isEnabled());
   const toggleBgApprovals = async (value: boolean) => {
     setBgApprovals(value);
@@ -92,6 +95,7 @@ export default function MoreScreen() {
       <Card style={{ paddingVertical: space(2) }}>
         <ListRow first icon={<IconTile><Server size={18} color={t.fgMuted} /></IconTile>} title="Instance" subtitle="Tambah, ubah, atau ganti runtime" onPress={() => router.push("/instances")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
         <ListRow icon={<IconTile><Fingerprint size={18} color={t.fgMuted} /></IconTile>} title="Kunci biometrik" subtitle="Sidik jari / Face ID saat membuka app" trailing={<Switch value={session.biometric} onValueChange={(v) => void toggleBiometric(v)} trackColor={{ true: t.accent }} />} />
+        <ListRow icon={<IconTile><Expand size={18} color={t.fgMuted} /></IconTile>} title="Layar penuh" subtitle="Sembunyikan status bar dan tombol navigasi HP" trailing={<Switch value={screen.fullscreen} onValueChange={screen.setFullscreen} trackColor={{ true: t.accent }} />} />
         <ListRow icon={<IconTile><Languages size={18} color={t.fgMuted} /></IconTile>} title="Bahasa" subtitle="Bahasa tampilan app" />
         <View style={{ paddingHorizontal: space(2), paddingBottom: space(2) }}>
           <Segmented<LangPref> value={i18n.pref} onChange={i18n.setPref} options={[{ value: "system", label: "Ikuti sistem" }, { value: "id", label: "Indonesia" }, { value: "en", label: "English" }]} />
@@ -100,7 +104,9 @@ export default function MoreScreen() {
           <ListRow icon={<IconTile><BellRing size={18} color={t.fgMuted} /></IconTile>} title="Notifikasi approval" subtitle="Tampilkan approval di notifikasi HP walau app ditutup" trailing={<Switch value={bgApprovals} onValueChange={(v) => void toggleBgApprovals(v)} trackColor={{ true: t.accent }} />} />
         ) : null}
       </Card>
-      <Text size="xs" tone="faint" style={{ textAlign: "center", marginTop: space(2) }}>Toolsmith Mobile</Text>
+      <Card style={{ paddingVertical: space(2) }}>
+        <ListRow first icon={<IconTile><Info size={18} color={t.fgMuted} /></IconTile>} title="Tentang" subtitle={`Toolsmith Mobile v${Constants.expoConfig?.version ?? "?"} · repositori, pembuat, lisensi`} onPress={() => router.push("/about")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
+      </Card>
     </Screen>
   );
 }

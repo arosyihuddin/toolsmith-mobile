@@ -226,11 +226,38 @@ export function SkeletonList({ rows = 5 }: { rows?: number }) {
   );
 }
 
+/** Plain skeleton lines, e.g. for file lists. `color` overrides the bar colour (editor themes). */
+export function SkeletonRows({ rows = 6, color, indent = 0 }: { rows?: number; color?: string; indent?: number }) {
+  const widths = ["62%", "48%", "71%", "40%", "56%", "66%", "44%", "52%"] as const;
+  return (
+    <View style={{ gap: space(2.5), paddingVertical: space(2), paddingHorizontal: space(3) + indent }}>
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+          <Skeleton width={14} height={14} radius={3} style={color ? { backgroundColor: color } : undefined} />
+          <Skeleton width={widths[i % widths.length]} height={11} style={color ? { backgroundColor: color } : undefined} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Whole-page skeleton shown while a screen loads its first data. */
 export function Loading() {
   const t = useTheme();
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.surface }}>
-      <ActivityIndicator color={t.fgSubtle} />
+    <View style={{ flex: 1, backgroundColor: t.surface, padding: space(4), gap: space(4) }}>
+      <View style={{ gap: space(2) }}>
+        <Skeleton width="50%" height={22} />
+        <Skeleton width="72%" height={12} />
+      </View>
+      <Skeleton height={32} radius={radius.sm} />
+      <Card style={{ gap: space(3) }}>
+        <Skeleton width="35%" height={14} />
+        <Skeleton height={11} />
+        <Skeleton width="88%" height={11} />
+        <Skeleton width="64%" height={11} />
+      </Card>
+      <SkeletonList rows={4} />
     </View>
   );
 }

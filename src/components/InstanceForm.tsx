@@ -37,12 +37,12 @@ export function InstanceForm({
   return (
     <>
       <Card style={{ gap: space(4) }}>
-        <Field label="Nama" value={name} onChangeText={setName} placeholder="PC kantor" autoCapitalize="words" />
+        <Field label="Nama" value={name} onChangeText={setName} placeholder="Server saya" autoCapitalize="words" />
         <Field
           label="Alamat runtime"
           value={baseUrl}
           onChangeText={setBaseUrl}
-          placeholder="100.100.199.119:48766"
+          placeholder="100.x.y.z:48766"
           keyboardType="url"
           hint="IP Tailscale + port Toolsmith (default 48766), atau https://nama.ts.net."
         />

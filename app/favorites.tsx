@@ -7,7 +7,7 @@ import { useSession } from "../src/session/SessionProvider";
 import { workspaceStateApi } from "../src/shared/api";
 import { displayPath } from "../src/shared/workspace-path";
 import { space, useTheme } from "../src/theme";
-import { Button, Card, EmptyState, ListRow, Notice, Screen, SectionTitle } from "../src/ui";
+import { Button, Card, EmptyState, ListRow, Notice, Screen, SectionTitle, SkeletonList } from "../src/ui";
 
 export default function FavoritesScreen() {
   const t = useTheme();
@@ -23,6 +23,8 @@ export default function FavoritesScreen() {
     order.splice(index + delta, 0, item);
     mutate(() => workspaceStateApi.reorderPins(order));
   };
+
+  if (!data && !error) return <Screen><SkeletonList rows={3} /><SkeletonList rows={4} /></Screen>;
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>

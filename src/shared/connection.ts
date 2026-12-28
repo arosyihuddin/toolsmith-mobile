@@ -5,7 +5,7 @@
  * MCP runtime directly, so there is no console server in between.
  */
 export interface ActiveRuntime {
-  /** Runtime base URL without trailing slash, e.g. http://100.100.199.119:48766 */
+  /** Runtime base URL without trailing slash, e.g. http://100.x.y.z:48766 */
   baseUrl: string;
   /** Runtime API token (TOOLSMITH_API_TOKEN), sent as `Authorization: Bearer`. */
   credential: string;
@@ -65,7 +65,7 @@ export function normaliseServerUrl(input: string): string {
   }
   // React Native's URL polyfill is incomplete, so parse by hand.
   const match = /^(https?):\/\/([^/?#@\s]+)(\/[^?#\s]*)?$/i.exec(value);
-  if (!match) throw new Error("URL tidak valid. Contoh: 100.100.199.119:48766 atau https://era.tailnet.ts.net");
+  if (!match) throw new Error("URL tidak valid. Contoh: 100.x.y.z:48766 atau https://nama-server.ts.net");
   const scheme = match[1].toLowerCase();
   const authority = match[2].toLowerCase();
   const path = (match[3] ?? "").replace(/\/+$/, "");
