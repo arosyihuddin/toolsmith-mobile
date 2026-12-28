@@ -3,7 +3,7 @@
     "name": "Toolsmith",
     "slug": "toolsmith-mobile",
     "scheme": "toolsmith",
-    "version": "0.3.3",
+    "version": "0.4.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -23,7 +23,7 @@
         "backgroundImage": "./assets/adaptive-background.png",
         "monochromeImage": "./assets/adaptive-monochrome.png"
       },
-      "versionCode": 6
+      "versionCode": 7
     },
     "plugins": [
       "expo-router",
