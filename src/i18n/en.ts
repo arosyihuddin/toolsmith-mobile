@@ -388,6 +388,8 @@ export const EN: Record<string, string> = {
   "Mengecek jaringan…": "Checking the network…",
   "Tidak terjangkau dari HP ini": "Not reachable from this phone",
   "Cek ulang": "Check again",
+  "Kursor komputer: tampil": "Computer cursor: shown",
+  "Kursor komputer: disembunyikan": "Computer cursor: hidden",
   "Tidak terjangkau": "Not reachable",
   "Mencoba alamat komputer dari HP ini.": "Trying the computer's addresses from this phone.",
   "Video tidak akan tersambung. Aktifkan Tailscale di HP, atau sambungkan HP ke jaringan yang sama dengan komputer.": "The video will not connect. Turn on Tailscale on the phone, or join the same network as the computer.",

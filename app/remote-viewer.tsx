@@ -34,6 +34,7 @@ const ViewerWebView = WebView as unknown as ComponentType<WebViewProps & { ref?:
 
 /** Host (with port) of an http(s) URL, lower-cased; "" for anything else. */
 const SCROLL_PREF = "toolsmith.remoteOneFingerScroll";
+const CURSOR_PREF = "toolsmith.remoteShowCursor";
 
 const hostOf = (url: string) => /^https?:\/\/([^/?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? "";
 
@@ -70,12 +71,14 @@ export default function RemoteViewerScreen() {
   const host = hostOf(url);
   // One-finger drag scrolls the remote screen (default) or pans the local view (TailRemote's own behaviour).
   const [oneFingerScroll, setOneFingerScroll] = useState(true);
+  // Keep the computer's own cursor visible during the session (phone as a second screen).
+  const [showCursor, setShowCursor] = useState(false);
   const [prefLoaded, setPrefLoaded] = useState(false);
   useEffect(() => {
-    SecureStore.getItemAsync(SCROLL_PREF).then((v) => {
-      const on = v !== "0";
-      setOneFingerScroll(on);
-    }).catch(() => undefined).finally(() => setPrefLoaded(true));
+    Promise.all([
+      SecureStore.getItemAsync(SCROLL_PREF).then((v) => setOneFingerScroll(v !== "0")).catch(() => undefined),
+      SecureStore.getItemAsync(CURSOR_PREF).then((v) => setShowCursor(v === "1")).catch(() => undefined),
+    ]).finally(() => setPrefLoaded(true));
   }, []);
   // The scroll/pan toggle and Reload live inside TailRemote's own controls (see viewer-controls).
   const onViewerMessage = (raw: string) => {
@@ -85,12 +88,16 @@ export default function RemoteViewerScreen() {
       const next = msg.on !== false;
       setOneFingerScroll(next);
       void SecureStore.setItemAsync(SCROLL_PREF, next ? "1" : "0").catch(() => undefined);
+    } else if (msg?.type === "showCursor") {
+      const next = msg.on === true;
+      setShowCursor(next);
+      void SecureStore.setItemAsync(CURSOR_PREF, next ? "1" : "0").catch(() => undefined);
     } else if (msg?.type === "reload") {
       setLoading(true);
       web.current?.reload();
     }
   };
-  const controlsJs = viewerControlsJs({ scroll: tr("1 jari: scroll"), pan: tr("1 jari: geser"), reload: tr("Muat ulang") });
+  const controlsJs = viewerControlsJs({ scroll: tr("1 jari: scroll"), pan: tr("1 jari: geser"), reload: tr("Muat ulang"), cursorOn: tr("Kursor komputer: tampil"), cursorOff: tr("Kursor komputer: disembunyikan") });
 
   return (
     <View style={{ flex: 1, backgroundColor: "#09090b" }}>
@@ -110,7 +117,7 @@ export default function RemoteViewerScreen() {
         <ViewerWebView
           ref={web}
           source={{ uri: url }}
-          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${oneFingerScroll};` + ONE_FINGER_SCROLL_JS + controlsJs}
+          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${oneFingerScroll}; window.__tsmShowCursor = ${showCursor};` + ONE_FINGER_SCROLL_JS + controlsJs}
           onMessage={(e) => onViewerMessage(e.nativeEvent.data)}
           style={{ flex: 1, backgroundColor: "#09090b" }}
           javaScriptEnabled
