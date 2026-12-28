@@ -920,6 +920,11 @@ export const EN: Record<string, string> = {
   "Satu baris, mis. \"Sinkronisasi Brain berbasis event\"": "One line, e.g. \"Event-driven Brain sync\"",
   "Entri usang atau digantikan tidak tampil di daftar isi yang dibaca agent.": "Stale or superseded entries are left out of the index agents read.",
   "Status": "Status",
+  "Temukan skill": "Find skills",
+  "Unggah skill": "Upload skill",
+  "Pilih file": "Choose file",
+  "Untuk stop atau restart service ini, namanya harus diketik ulang.": "To stop or restart this service, its name has to be typed again.",
+  "Temukan skill yang sudah ada di komputer, unggah .zip/.skill, atau buat baru lewat tombol di atas.": "Find skills already on the computer, upload a .zip/.skill, or create one with the buttons above.",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */

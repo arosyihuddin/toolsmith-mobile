@@ -1,6 +1,7 @@
 /** What the app may do in Server Mode on this instance (console features/server/ServerActionsSettings.svelte). */
 import { router } from "expo-router";
-import { KeyRound, Power, ShieldCheck, X } from "lucide-react-native";
+import { KeyRound, Plus, Power, ShieldCheck, X } from "lucide-react-native";
+import { FormSheet } from "../../src/ui/FormSheet";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { serverError } from "../../src/lib/server";
@@ -17,6 +18,7 @@ export default function ServerSettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     try { setSettings(await serverApi.actionSettings()); setError(""); }
@@ -33,7 +35,7 @@ export default function ServerSettingsScreen() {
   }
   function addProtected() {
     const name = draft.trim();
-    setDraft("");
+    setDraft(""); setAdding(false);
     if (!name || !settings || settings.protected.includes(name)) return;
     void save({ protected: [...settings.protected, name] });
   }
@@ -85,11 +87,14 @@ export default function ServerSettingsScreen() {
                 ))}
               </Row>
             ) : null}
-            <Field label="Tambah service dilindungi" value={draft} onChangeText={setDraft} placeholder="mis. api atau myapp.service" autoCapitalize="none" autoCorrect={false} onSubmitEditing={addProtected} />
-            <Button title="Tambah" size="sm" disabled={!draft.trim() || saving} onPress={addProtected} />
+            <Button title="Tambah" size="sm" icon={<Plus size={14} color={t.accent} />} disabled={saving} onPress={() => { setDraft(""); setAdding(true); }} />
           </Card>
         </>
       ) : null}
+      <FormSheet visible={adding} title="Service dilindungi" onClose={() => setAdding(false)} confirmLabel="Tambah" confirmDisabled={!draft.trim()} busy={saving} onConfirm={addProtected}>
+        <Text size="sm" tone="subtle">Untuk stop atau restart service ini, namanya harus diketik ulang.</Text>
+        <Field label="Nama service" value={draft} onChangeText={setDraft} placeholder="mis. api atau myapp.service" autoCapitalize="none" autoCorrect={false} autoFocus onSubmitEditing={addProtected} />
+      </FormSheet>
     </Screen>
   );
 }
