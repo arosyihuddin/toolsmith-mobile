@@ -67,6 +67,8 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
       <View style={{ flexDirection: "row", height: 50, alignItems: "center" }}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
+          // A tab hidden with tabBarItemStyle { display: "none" } (Server Mode hides Remote).
+          if ((StyleSheet.flatten(options.tabBarItemStyle) as { display?: string } | undefined)?.display === "none") return null;
           const focused = state.index === index;
           const label = typeof options.tabBarLabel === "string" ? options.tabBarLabel : options.title ?? route.name;
           const color = focused ? t.accent : t.fgSubtle;

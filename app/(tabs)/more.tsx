@@ -1,12 +1,13 @@
 import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
-import { Activity, BellRing, Expand, Info, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
+import { Activity, BellRing, Boxes, Cable, Gauge, Logs, MonitorCog, Power, Expand, Info, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
 import { Alert, Switch, View } from "react-native";
 import { useState } from "react";
 import { useI18n, type LangPref } from "../../src/i18n";
 import { useFullscreen } from "../../src/ui/fullscreen";
 import { useUpdateCheck } from "../../src/lib/updates";
 import { Picker } from "../../src/ui/Picker";
+import { useConsoleMode, type ConsoleMode } from "../../src/session/ConsoleMode";
 import { approvalWatcher } from "../../modules/approval-watcher";
 import { setBackgroundApprovals } from "../../src/approvals/BackgroundApprovals";
 import { useResource } from "../../src/hooks/useResource";
@@ -18,6 +19,9 @@ import { Badge, Card, IconTile, ListRow, Row, Screen, SectionTitle, Skeleton, Te
 
 type Tone = "accent" | "success" | "warning" | "info" | "default";
 type Item = { title: string; subtitle: string; href: Href; icon: typeof Plug; tone: Tone };
+
+/** Server Mode keeps only what manages the machine, like the console. */
+const SERVER_SECTIONS = ["Server", "Sistem"];
 
 const SECTIONS: { title: string; items: Item[] }[] = [
   { title: "MCP", items: [
@@ -31,6 +35,12 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     { title: "Favorites", subtitle: "Sematan, favorit, proyek terakhir", href: "/favorites", icon: Star, tone: "success" },
     { title: "Proyek", subtitle: "Konteks bersama untuk agent", href: "/projects", icon: FolderGit2, tone: "success" },
     { title: "Skill", subtitle: "Instruksi yang bisa dipakai agent", href: "/skills", icon: Sparkles, tone: "success" },
+  ] },
+  { title: "Server", items: [
+    { title: "Services", subtitle: "Docker, PM2, Nginx dan systemd", href: "/server/services", icon: Boxes, tone: "info" },
+    { title: "Log server", subtitle: "Log service dan file, live", href: "/server/logs", icon: Logs, tone: "info" },
+    { title: "Resources", subtitle: "CPU, memori dan service terbesar", href: "/server/resources", icon: Gauge, tone: "info" },
+    { title: "Port", subtitle: "Port yang dibuka dan pemiliknya", href: "/server/ports", icon: Cable, tone: "info" },
   ] },
   { title: "Sistem", items: [
     { title: "Tunnels", subtitle: "Cloudflare Quick Tunnel", href: "/tunnels", icon: Network, tone: "info" },
@@ -49,6 +59,7 @@ export default function MoreScreen() {
   const i18n = useI18n();
   const screen = useFullscreen();
   const update = useUpdateCheck();
+  const consoleMode = useConsoleMode();
   const [bgApprovals, setBgApprovals] = useState(() => approvalWatcher.isEnabled());
   const toggleBgApprovals = async (value: boolean) => {
     setBgApprovals(value);
@@ -75,7 +86,7 @@ export default function MoreScreen() {
         </Row>
       </Card>
 
-      {SECTIONS.map((section) => (
+      {SECTIONS.filter((section) => !consoleMode.isServer || SERVER_SECTIONS.includes(section.title)).map((section) => (
         <View key={section.title} style={{ gap: space(3) }}>
           <SectionTitle title={section.title} />
           <Card style={{ paddingVertical: space(2) }}>
@@ -99,6 +110,9 @@ export default function MoreScreen() {
         <ListRow first icon={<IconTile><Server size={18} color={t.fgMuted} /></IconTile>} title="Instance" subtitle="Tambah, ubah, atau ganti runtime" onPress={() => router.push("/instances")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
         <ListRow icon={<IconTile><Fingerprint size={18} color={t.fgMuted} /></IconTile>} title="Kunci biometrik" subtitle="Sidik jari / Face ID saat membuka app" trailing={<Switch value={session.biometric} onValueChange={(v) => void toggleBiometric(v)} trackColor={{ true: t.accent }} />} />
         <ListRow icon={<IconTile><Expand size={18} color={t.fgMuted} /></IconTile>} title="Layar penuh" subtitle="Sembunyikan status bar dan tombol navigasi HP" trailing={<Switch value={screen.fullscreen} onValueChange={screen.setFullscreen} trackColor={{ true: t.accent }} />} />
+        <ListRow icon={<IconTile><MonitorCog size={18} color={t.fgMuted} /></IconTile>} title="Mode console" subtitle={consoleMode.isServer ? "Hanya halaman untuk mengelola server" : "Semua halaman, termasuk agent"}
+          trailing={<Picker<ConsoleMode> inline sheetTitle="Mode console" value={consoleMode.mode} onChange={consoleMode.setMode} options={[{ value: "full", label: "Full" }, { value: "server", label: "Server" }]} />} />
+        <ListRow icon={<IconTile><Power size={18} color={t.fgMuted} /></IconTile>} title="Aksi server" subtitle="Izinkan start, stop dan restart service" onPress={() => router.push("/server/settings")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
         <ListRow icon={<IconTile><Languages size={18} color={t.fgMuted} /></IconTile>} title="Bahasa" subtitle="Bahasa tampilan app"
           trailing={<Picker<LangPref> inline sheetTitle="Bahasa" value={i18n.pref} onChange={i18n.setPref} options={[{ value: "system", label: "Ikuti sistem" }, { value: "id", label: "Indonesia" }, { value: "en", label: "English" }]} />} />
         {approvalWatcher.available ? (

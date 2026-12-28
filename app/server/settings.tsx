@@ -1,0 +1,95 @@
+/** What the app may do in Server Mode on this instance (console features/server/ServerActionsSettings.svelte). */
+import { router } from "expo-router";
+import { KeyRound, Power, ShieldCheck, X } from "lucide-react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import { serverError } from "../../src/lib/server";
+import { useSession } from "../../src/session/SessionProvider";
+import { errorMessage } from "../../src/shared/http";
+import { serverApi, type ServerActionSettings } from "../../src/shared/server";
+import { fonts, radius, space, useTheme } from "../../src/theme";
+import { Button, Card, Field, IconTile, Notice, Row, Screen, SkeletonList, Switch, Text } from "../../src/ui";
+
+export default function ServerSettingsScreen() {
+  const t = useTheme();
+  const { activeInstance, instanceId } = useSession();
+  const [settings, setSettings] = useState<ServerActionSettings | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState("");
+
+  const load = useCallback(async () => {
+    try { setSettings(await serverApi.actionSettings()); setError(""); }
+    catch (e) { setError(serverError(e, "Pengaturan aksi server tidak bisa dimuat")); }
+  }, []);
+  useEffect(() => { setSettings(null); void load(); }, [instanceId, load]);
+
+  async function save(patch: Partial<Pick<ServerActionSettings, "enabled" | "protected">>) {
+    if (!settings || saving) return;
+    setSaving(true);
+    try { const next = await serverApi.saveActionSettings(patch); setSettings((s) => ({ ...(s as ServerActionSettings), ...next })); setError(""); }
+    catch (e) { setError(errorMessage(e, "Pengaturan aksi server tidak bisa disimpan")); }
+    finally { setSaving(false); }
+  }
+  function addProtected() {
+    const name = draft.trim();
+    setDraft("");
+    if (!name || !settings || settings.protected.includes(name)) return;
+    void save({ protected: [...settings.protected, name] });
+  }
+
+  const tile = (Icon: typeof Power) => <IconTile><Icon size={18} color={t.fgMuted} /></IconTile>;
+
+  return (
+    <Screen>
+      <Text size="sm" tone="subtle">Aksi yang boleh dijalankan app di Server Mode. Berlaku untuk instance {activeInstance?.name ?? "ini"}.</Text>
+      {error ? <Notice text={error} /> : null}
+      {!settings && !error ? <SkeletonList rows={3} /> : null}
+      {settings ? (
+        <>
+          <Card style={{ gap: space(3) }}>
+            <Row style={{ alignItems: "flex-start" }}>
+              {tile(Power)}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text weight="500">Izinkan aksi server</Text>
+                <Text size="xs" tone="subtle">Start, stop dan restart service Docker, systemd dan PM2, tes dan reload nginx, serta membersihkan image dan cache build Docker. Setiap aksi tetap minta konfirmasi dan dicatat di riwayat.</Text>
+              </View>
+              <Switch value={settings.enabled} disabled={saving} onValueChange={(v) => void save({ enabled: v })} />
+            </Row>
+          </Card>
+          <Card style={{ gap: space(3) }}>
+            <Row style={{ alignItems: "flex-start" }}>
+              {tile(KeyRound)}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text weight="500">Unit systemd sistem</Text>
+                <Text size="xs" tone="subtle">{settings.sudoConfigured ? "Memakai password sudo yang tersimpan untuk instance ini." : "Butuh password sudo. Tanpa itu, hanya service user, Docker dan PM2 yang bisa diubah."}</Text>
+              </View>
+            </Row>
+            <Button title={settings.sudoConfigured ? "Ubah password sudo" : "Atur password sudo"} size="sm" onPress={() => router.push({ pathname: "/tool/[name]", params: { name: "sudo_exec" } })} />
+          </Card>
+          <Card style={{ gap: space(3) }}>
+            <Row style={{ alignItems: "flex-start" }}>
+              {tile(ShieldCheck)}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text weight="500">Service dilindungi</Text>
+                <Text size="xs" tone="subtle">Untuk stop atau restart service ini, namanya harus diketik ulang. Database, Docker dan nginx sudah dilindungi tanpa perlu ditambahkan. Service inti sistem dan Toolsmith sendiri tidak bisa diubah sama sekali.</Text>
+              </View>
+            </Row>
+            {settings.protected.length ? (
+              <Row style={{ flexWrap: "wrap", gap: space(1.5) }}>
+                {settings.protected.map((name) => (
+                  <Row key={name} style={{ gap: 4, borderRadius: radius.sm, borderWidth: 0.5, borderColor: t.line, paddingLeft: space(2), paddingRight: space(1), paddingVertical: 3 }}>
+                    <Text size="xs" tone="muted" style={{ fontFamily: fonts.mono }}>{name}</Text>
+                    <Pressable hitSlop={8} disabled={saving} accessibilityLabel={`Hapus ${name}`} onPress={() => void save({ protected: settings.protected.filter((x) => x !== name) })}><X size={13} color={t.fgFaint} /></Pressable>
+                  </Row>
+                ))}
+              </Row>
+            ) : null}
+            <Field label="Tambah service dilindungi" value={draft} onChangeText={setDraft} placeholder="mis. api atau myapp.service" autoCapitalize="none" autoCorrect={false} onSubmitEditing={addProtected} />
+            <Button title="Tambah" size="sm" disabled={!draft.trim() || saving} onPress={addProtected} />
+          </Card>
+        </>
+      ) : null}
+    </Screen>
+  );
+}

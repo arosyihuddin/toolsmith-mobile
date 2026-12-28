@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, RefreshControl } from "react-native";
+import { MemoryBreakdown } from "../src/components/MemoryBreakdown";
 import { useResource } from "../src/hooks/useResource";
 import { attempt, bytes, timeAgo } from "../src/lib/format";
 import { useSession } from "../src/session/SessionProvider";
@@ -23,6 +24,7 @@ export default function ProcessesScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={t.fgSubtle} />}>
+      <MemoryBreakdown />
       <Segmented value={filter} onChange={setFilter} options={[{ value: "running", label: "Berjalan" }, { value: "all", label: "Semua" }]} />
       {error ? <Notice text={error} /> : null}
       {loading && !data ? <SkeletonList /> : null}

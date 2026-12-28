@@ -8,10 +8,18 @@ import { ApprovalsProvider } from "../src/approvals/ApprovalsProvider";
 import { GlobalApprovalModal } from "../src/approvals/ApprovalViews";
 import { Loading } from "../src/ui";
 import { I18nProvider, tr } from "../src/i18n";
+import { ConsoleModeProvider } from "../src/session/ConsoleMode";
 import { FullscreenProvider, useFullscreen } from "../src/ui/fullscreen";
 
 const TITLES: Record<string, string> = {
   about: "Tentang",
+  "server/services": "Services",
+  "server/service": "Service",
+  "server/logs": "Log server",
+  "server/resources": "Resources",
+  "server/ports": "Port",
+  "server/history": "Riwayat aksi",
+  "server/settings": "Aksi server",
   approvals: "Approvals",
   logs: "Logs",
   tools: "Tools",
@@ -73,7 +81,9 @@ export default function RootLayout() {
         <SessionProvider>
           <ApprovalsProvider>
             <I18nProvider>
-              <RootStack />
+              <ConsoleModeProvider>
+                <RootStack />
+              </ConsoleModeProvider>
             </I18nProvider>
           </ApprovalsProvider>
         </SessionProvider>

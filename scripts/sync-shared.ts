@@ -53,6 +53,10 @@ sync("api/index.ts", "api.ts", (s) => {
   return s;
 });
 
+// Server Mode API (services, logs, ports, actions). Same request/runtimeUrl
+// helpers as api.ts; streamUrl gives the runtime URL the app reads with XHR.
+sync("api/server.ts", "server.ts");
+
 // Project Brain. The console reaches every instance through its control plane
 // (/control/v1/instances/<id>/runtime/...); brain-http.ts sends those paths
 // straight to the matching runtime with that instance's stored token.
