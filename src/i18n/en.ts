@@ -934,6 +934,9 @@ export const EN: Record<string, string> = {
   "Tidak bisa diubah": "Cannot be changed",
   "Service inti sistem dan Toolsmith sendiri tidak punya tombol aksi di console, supaya server tidak kehilangan akses.": "Core system services and Toolsmith itself have no action buttons in the console, so the server never loses access.",
   "Sembunyikan daftar": "Hide list",
+  // Tools: a whole category on or off
+  "Matikan semua tool ": "Turn off all tools in ",
+  "Aktifkan semua tool ": "Turn on all tools in ",
 };
 
 /** Strings with values in them. Checked in order after the exact table. */

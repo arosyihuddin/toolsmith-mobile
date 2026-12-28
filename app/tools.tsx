@@ -24,6 +24,20 @@ export default function ToolsScreen() {
   const [mode, setMode] = useState<View_>("tools");
   const { data, error, loading, refreshing, refresh, setData } = useResource(() => toolsApi.list(), [instanceId]);
 
+  /** A whole category on or off; older runtimes without bulk exposure get one request per tool. */
+  async function setAllExposed(names: string[], exposed: boolean): Promise<Tool[]> {
+    try {
+      return await toolsApi.setBulkExposed(names, exposed);
+    } catch (e) {
+      if ((e as { status?: number }).status !== 400) throw e;
+      let list = data ?? [];
+      for (const name of names) {
+        const updated = await toolsApi.setExposed(name, exposed);
+        list = list.map((x) => (x.name === name ? updated : x));
+      }
+      return list;
+    }
+  }
   const replace = (tool: Tool) => setData((list) => (list ?? []).map((x) => (x.name === tool.name ? tool : x)));
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -58,8 +72,22 @@ export default function ToolsScreen() {
           {grouped.map(({ category, tools }) => (
             <Card key={category.id}>
               <Row style={{ justifyContent: "space-between" }}>
-                <Text weight="600">{category.label}</Text>
-                <Text size="xs" tone="faint">{tools.filter((x) => x.exposed).length}/{tools.length} aktif</Text>
+                <Text weight="600" style={{ flexShrink: 1 }}>{category.label}</Text>
+                {(() => {
+                  // The whole category, not only the tools the search shows.
+                  const every = (data ?? []).filter((x) => x.category === category.id);
+                  const on = every.filter((x) => x.exposed).length;
+                  return (
+                    <Row style={{ gap: space(2) }}>
+                      <Text size="xs" tone="faint">{on}/{every.length} aktif</Text>
+                      <Switch
+                        value={on === every.length}
+                        accessibilityLabel={(on === every.length ? "Matikan semua tool " : "Aktifkan semua tool ") + category.label}
+                        onValueChange={() => void attempt(async () => setData(await setAllExposed(every.map((x) => x.name), on < every.length)))}
+                      />
+                    </Row>
+                  );
+                })()}
               </Row>
               {tools.map((tool, i) => (
                 <ListRow
