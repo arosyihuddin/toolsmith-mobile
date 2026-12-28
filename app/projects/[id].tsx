@@ -3,6 +3,7 @@ import { Circle, CircleCheck, CircleDot, FileText, Pencil, Pin, PinOff, Plus, Tr
 import { useState, type ReactNode } from "react";
 import { Alert, Pressable, RefreshControl, View } from "react-native";
 import { BrainPanel } from "../../src/components/brain/BrainPanel";
+import { useLiveReload } from "../../src/hooks/useLiveReload";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt, lines, timeAgo } from "../../src/lib/format";
 import { useSession } from "../../src/session/SessionProvider";
@@ -72,6 +73,11 @@ export default function ProjectDetailScreen() {
   const { activeInstance, instances } = useSession();
   const { data, error, refreshing, refresh, reload } = useResource(() => projectsApi.get(id), [id]);
   const skills = useResource(() => skillsApi.forProject(id), [id]);
+  // Live: todos, handoffs and the summary change as agents work. Events name the project they touch.
+  useLiveReload(["project.updated", "brain.updated"], reload, (d) => {
+    const project = d && typeof d === "object" ? (d as { project?: string }).project : undefined;
+    return !project || project === id;
+  }, [id]);
   const [tab, setTab] = useState<Tab>("overview");
   const [sheet, setSheet] = useState<Sheet>();
   const [busy, setBusy] = useState(false);

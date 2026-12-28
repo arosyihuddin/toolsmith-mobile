@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
-import { Activity, BellRing, Boxes, Cable, Gauge, Logs, MonitorCog, Power, Expand, Info, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
+import { Activity, BellRing, Boxes, Cable, CalendarClock, Cpu, Gauge, HardDrive, ShieldHalf, Logs, MonitorCog, Power, Expand, Info, Languages, ChevronRight, Fingerprint, ShieldCheck, FolderGit2, KeyRound, Network, Plug, ScrollText, Server, Sparkles, Star, Wrench } from "lucide-react-native";
 import { Alert, Switch, View } from "react-native";
 import { useState } from "react";
 import { useI18n, type LangPref } from "../../src/i18n";
@@ -40,7 +40,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     { title: "Services", subtitle: "Docker, PM2, Nginx dan systemd", href: "/server/services", icon: Boxes, tone: "info" },
     { title: "Log server", subtitle: "Log service dan file, live", href: "/server/logs", icon: Logs, tone: "info" },
     { title: "Resources", subtitle: "CPU, memori dan service terbesar", href: "/server/resources", icon: Gauge, tone: "info" },
+    { title: "Proses", subtitle: "Semua proses, hentikan yang macet", href: "/server/processes", icon: Cpu, tone: "info" },
+    { title: "Disk", subtitle: "Filesystem, Docker dan folder terbesar", href: "/server/disk", icon: HardDrive, tone: "info" },
     { title: "Port", subtitle: "Port yang dibuka dan pemiliknya", href: "/server/ports", icon: Cable, tone: "info" },
+    { title: "Jadwal", subtitle: "Timer systemd dan cron", href: "/server/schedule", icon: CalendarClock, tone: "info" },
+    { title: "Keamanan", subtitle: "Firewall dan sertifikat SSL", href: "/server/security", icon: ShieldHalf, tone: "info" },
   ] },
   { title: "Sistem", items: [
     { title: "Tunnels", subtitle: "Cloudflare Quick Tunnel", href: "/tunnels", icon: Network, tone: "info" },

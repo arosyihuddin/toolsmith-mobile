@@ -1,6 +1,6 @@
 /** Server resources: live charts, biggest services and host detail (console pages/ServerResources.svelte). */
 import { router } from "expo-router";
-import { Boxes, Cable, ChevronRight, ScrollText } from "lucide-react-native";
+import { Boxes, Cable, CalendarClock, ChevronRight, Cpu, HardDrive, ScrollText, ShieldHalf } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, RefreshControl, View } from "react-native";
 import { Bar, CellGrid, gib, RuntimePanel, SectionHead, Spark, StoragePanel, SystemPanel, type Sample } from "../../src/components/HostPanels";
@@ -92,6 +92,9 @@ export default function ResourcesScreen({ home = false }: { home?: boolean }) {
             ["Services", `${services.length} service · ${services.filter((s) => s.status === "failed" || s.status === "restarting").length} bermasalah`, "/server/services", Boxes],
             ["Log server", "Log service dan file, live", "/server/logs", ScrollText],
             ["Port", "Port yang dibuka dan pemiliknya", "/server/ports", Cable],
+            ["Disk", "Filesystem, Docker dan folder terbesar", "/server/disk", HardDrive],
+            ["Jadwal", "Timer systemd dan cron", "/server/schedule", CalendarClock],
+            ["Keamanan", "Firewall dan sertifikat SSL", "/server/security", ShieldHalf],
           ] as const).map(([title, subtitle, href, Icon], i) => (
             <ListRow key={href} first={i === 0} icon={<IconTile tone="info"><Icon size={18} color={t.info} /></IconTile>} title={title} subtitle={subtitle}
               onPress={() => router.push(href)} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
@@ -110,6 +113,10 @@ export default function ResourcesScreen({ home = false }: { home?: boolean }) {
         ]} />
       )}
 
+      <Card style={{ paddingVertical: space(2) }}>
+        <ListRow first icon={<IconTile tone="info"><Cpu size={18} color={t.info} /></IconTile>} title="Proses" subtitle="Semua proses di server, dengan CPU dan memori; hentikan yang macet"
+          onPress={() => router.push("/server/processes")} trailing={<ChevronRight size={17} color={t.fgFaint} />} />
+      </Card>
       <TopList title="Memori terbesar" rows={byMemory} value={(s) => formatBytes(s.memoryBytes)} bar={(s) => (totalMemory ? ((s.memoryBytes ?? 0) / totalMemory) * 100 : 0)} />
       <TopList title="CPU terbesar" rows={byCpu} value={(s) => (s.cpuPercent ?? 0).toFixed(1) + "%"} bar={(s) => Math.min(100, (s.cpuPercent ?? 0) / cores)} />
 

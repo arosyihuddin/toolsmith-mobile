@@ -3,6 +3,7 @@ import { router, Stack } from "expo-router";
 import { HeaderActions } from "../../src/ui/HeaderActions";
 import { useState } from "react";
 import { RefreshControl } from "react-native";
+import { useLiveReload } from "../../src/hooks/useLiveReload";
 import { useResource } from "../../src/hooks/useResource";
 import { attempt, timeAgo } from "../../src/lib/format";
 import { useSession } from "../../src/session/SessionProvider";
@@ -15,6 +16,8 @@ export default function ProjectsScreen() {
   const t = useTheme();
   const { instanceId } = useSession();
   const { data, error, loading, refreshing, refresh, reload } = useResource(() => projectsApi.list(), [instanceId]);
+  // Live, like the console: agents change projects while this list is open.
+  useLiveReload(["project.updated", "brain.updated"], reload, undefined, [instanceId]);
   const [root, setRoot] = useState("");
   const [name, setName] = useState("");
   const [adding, setAdding] = useState(false);

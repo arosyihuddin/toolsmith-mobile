@@ -89,3 +89,12 @@ export function serverError(error: unknown, fallback: string): string {
   if (error && typeof error === "object" && "status" in error && Number((error as { status: unknown }).status) === 404) return SERVER_UNSUPPORTED;
   return error instanceof Error ? error.message : fallback;
 }
+
+/** "dalam 3j 4m", "5m lalu", like the console's relativeTime. */
+export function relativeTime(iso: string | undefined, now = Date.now()): string {
+  if (!iso) return "";
+  const seconds = (new Date(iso).getTime() - now) / 1000;
+  if (!Number.isFinite(seconds)) return "";
+  if (Math.abs(seconds) < 60) return seconds >= 0 ? "sebentar lagi" : "baru saja";
+  return seconds >= 0 ? `dalam ${shortDuration(seconds)}` : `${shortDuration(-seconds)} lalu`;
+}

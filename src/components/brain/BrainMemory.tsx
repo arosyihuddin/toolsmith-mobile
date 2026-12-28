@@ -3,12 +3,12 @@ import { History, Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { timeAgo } from "../../lib/format";
-import { labels, type BrainApi, type Memory, type Revision } from "../../shared/brain";
+import { labels, memoryParts, memoryStatusLabels, snippetParts, type BrainApi, type Memory, type MemoryStatus, type Revision } from "../../shared/brain";
 import { errorMessage } from "../../shared/http";
 import { space, useTheme } from "../../theme";
 import { FormSheet } from "../../ui/FormSheet";
 import { Picker } from "../../ui/Picker";
-import { Button, Card, CodeInput, Notice, Row, SearchField, Segmented, SkeletonList, Text } from "../../ui";
+import { Badge, Button, Card, CodeInput, Field, Notice, Row, SearchField, Segmented, SkeletonList, Text } from "../../ui";
 
 type Editor = "new" | "edit" | "history";
 
@@ -21,6 +21,8 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
   const [current, setCurrent] = useState<Memory>();
   const [kind, setKind] = useState<Memory["kind"]>("decision");
   const [text, setText] = useState("");
+  const [title, setTitle] = useState("");
+  const [status, setStatus] = useState<MemoryStatus>("active");
   const [history, setHistory] = useState<Revision[]>([]);
   const [archives, setArchives] = useState<{ brain: string; total: number }[]>([]);
   const [source, setSource] = useState("");
@@ -57,7 +59,10 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
   async function open(item?: Memory, mode: Editor = "new") {
     setCurrent(item);
     setKind(item?.kind ?? "decision");
-    setText(item?.content ?? "");
+    const parts = item ? memoryParts(item) : undefined;
+    setText(parts?.body ?? "");
+    setTitle(parts?.title ?? "");
+    setStatus(parts?.status ?? "active");
     setError("");
     setEditor(mode);
     if (item && mode === "history") {
@@ -72,7 +77,13 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
     setSaving(true);
     setError("");
     try {
-      await api.memory({ kind, text: remove ? null : text.trim(), id: current?.id, revision: current?.revision });
+      await api.memory({
+        kind,
+        text: remove ? null : text.trim(),
+        id: current?.id,
+        revision: current?.revision,
+        ...(remove ? {} : { title: title.trim() || undefined, status }),
+      });
       setEditor(undefined);
       setQuery("");
       changed();
@@ -83,7 +94,7 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
     }
   }
 
-  const confirmDelete = () => Alert.alert("Hapus memori?", "Penghapusan akan diteruskan ke replika yang berbagi kategori ini.\n\n" + (current?.content ?? "").slice(0, 200), [
+  const confirmDelete = () => Alert.alert("Hapus memori?", "Penghapusan akan diteruskan ke replika yang berbagi kategori ini.\n\n" + (current ? memoryParts(current).title : ""), [
     { text: "Batal", style: "cancel" },
     { text: "Hapus memori", style: "destructive", onPress: () => void save(true) },
   ]);
@@ -104,17 +115,30 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
       ) : null}
       {items?.length ? (
         <Card>
-          {items.map((item, i) => (
+          {items.map((item, i) => {
+            const parts = memoryParts(item);
+            return (
             <Row key={item.id} style={{ alignItems: "flex-start", paddingTop: i ? space(3) : 0, borderTopWidth: i ? 0.5 : 0, borderTopColor: t.line }}>
-              <Pressable style={{ flex: 1, gap: space(1) }} onPress={() => void open(item, "edit")}>
+              <Pressable style={{ flex: 1, gap: space(1), opacity: parts.status === "active" ? 1 : 0.6 }} onPress={() => void open(item, "edit")}>
+                <Row style={{ flexWrap: "wrap", gap: space(1.5) }}>
+                  <Text size="sm" weight="600" style={{ flexShrink: 1 }}>{parts.title}</Text>
+                  {parts.status !== "active" ? <Badge label={memoryStatusLabels[parts.status]} /> : null}
+                </Row>
                 <Text size="xs" tone="subtle">{labels[item.kind]} · {item.author} · {timeAgo(item.updated)}</Text>
-                <Text size="sm" numberOfLines={3}>{item.content}</Text>
+                {item.snippet ? (
+                  <Text size="sm" tone="muted" numberOfLines={2}>
+                    {snippetParts(item.snippet).map((piece, n) => piece.mark
+                      ? <Text key={n} size="sm" weight="600" style={{ color: t.fg, backgroundColor: t.accentSoft }}>{piece.text}</Text>
+                      : piece.text)}
+                  </Text>
+                ) : parts.body !== parts.title ? <Text size="sm" tone="muted" numberOfLines={2}>{parts.body}</Text> : null}
               </Pressable>
               <Pressable hitSlop={10} accessibilityLabel="Riwayat memori" onPress={() => void open(item, "history")}>
                 <History size={17} color={t.fgSubtle} />
               </Pressable>
             </Row>
-          ))}
+            );
+          })}
         </Card>
       ) : null}
       {items?.length === 20 ? <Text size="xs" tone="faint">20 hasil terbaru. Persempit pencarian untuk melihat memori lainnya.</Text> : null}
@@ -132,9 +156,17 @@ export function BrainMemory({ api, version, changed }: { api: BrainApi; version:
           <Text size="sm" tone="muted" weight="500">Kategori</Text>
           <Segmented<Memory["kind"]> value={kind} onChange={setKind} disabled={!!current} options={[{ value: "decision", label: "Keputusan" }, { value: "knowledge", label: "Pengetahuan" }]} />
         </View>
+        <Field label="Judul" value={title} onChangeText={setTitle} maxLength={200} placeholder={'Satu baris, mis. "Sinkronisasi Brain berbasis event"'} />
+        {current ? (
+          <View style={{ gap: space(1.5) }}>
+            <Text size="sm" tone="muted" weight="500">Status</Text>
+            <Segmented<MemoryStatus> value={status} onChange={setStatus} options={(Object.keys(memoryStatusLabels) as MemoryStatus[]).map((value) => ({ value, label: memoryStatusLabels[value] }))} />
+            <Text size="xs" tone="subtle">Entri usang atau digantikan tidak tampil di daftar isi yang dibaca agent.</Text>
+          </View>
+        ) : null}
         <View style={{ gap: space(1.5) }}>
           <Text size="sm" tone="muted" weight="500">Isi memori</Text>
-          <CodeInput value={text} onChangeText={setText} maxLength={8000} style={{ minHeight: 160, fontFamily: undefined, fontSize: 14 }} />
+          <CodeInput value={text} onChangeText={setText} maxLength={7600} style={{ minHeight: 160, fontFamily: undefined, fontSize: 14 }} />
         </View>
         {error ? <Notice text={error} /> : null}
         {editor === "edit" ? <Button title="Hapus" variant="danger" disabled={saving} onPress={confirmDelete} /> : null}
