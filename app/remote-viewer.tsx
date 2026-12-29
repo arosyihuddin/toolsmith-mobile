@@ -23,6 +23,7 @@ import { WebView, type WebViewProps } from "react-native-webview";
 import { useResource } from "../src/hooks/useResource";
 import { tr } from "../src/i18n";
 import { ONE_FINGER_SCROLL_JS } from "../src/remote/one-finger-scroll";
+import { LIVE_TYPING_JS } from "../src/remote/live-typing";
 import { viewerControlsJs } from "../src/remote/viewer-controls";
 import { remoteDesktopApi } from "../src/shared/api";
 import { runtimeUrl } from "../src/shared/runtime-url";
@@ -117,7 +118,7 @@ export default function RemoteViewerScreen() {
         <ViewerWebView
           ref={web}
           source={{ uri: url }}
-          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${oneFingerScroll}; window.__tsmShowCursor = ${showCursor};` + ONE_FINGER_SCROLL_JS + controlsJs}
+          injectedJavaScriptBeforeContentLoaded={`window.__tsmOneFingerScroll = ${oneFingerScroll}; window.__tsmShowCursor = ${showCursor};` + ONE_FINGER_SCROLL_JS + LIVE_TYPING_JS + controlsJs}
           onMessage={(e) => onViewerMessage(e.nativeEvent.data)}
           style={{ flex: 1, backgroundColor: "#09090b" }}
           javaScriptEnabled
