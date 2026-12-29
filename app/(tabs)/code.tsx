@@ -9,8 +9,8 @@ import { fonts } from "../../src/theme";
 import * as SecureStore from "expo-secure-store";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowUp, ChevronLeft, ChevronRight, Files, Folder, FolderOpen, GitBranch, Minus, Plus, Redo2, Save, Search, SquareTerminal, Undo2, X } from "lucide-react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SkeletonRows } from "../../src/ui";
 import { RNText } from "../../src/i18n/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -187,6 +187,25 @@ export default function CodeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [sideView, setSideView] = useState<View_ | null>(wide ? "explorer" : null);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  // Panel height as a share of the editor+panel area, dragged from the panel's top edge (like VS Code's sash).
+  const [panelShare, setPanelShare] = useState(0.42);
+  const splitHeight = useRef(0);
+  const dragStart = useRef(0.42);
+  const panelShareRef = useRef(panelShare);
+  panelShareRef.current = panelShare;
+  const sash = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => { dragStart.current = panelShareRef.current; },
+    onPanResponderMove: (_e, g) => {
+      const h = splitHeight.current;
+      if (h <= 0) return;
+      const min = Math.min(0.9, 72 / h); // keep the panel header and a line of terminal
+      const max = Math.max(min, 1 - 80 / h); // keep a few editor lines
+      setPanelShare(Math.min(max, Math.max(min, dragStart.current - g.dy / h)));
+    },
+  }), []);
   const [fontSize, setFontSize] = useState(13);
   const [cursor, setCursor] = useState<CursorInfo | null>(null);
   const tabsRef = useRef<Tab[]>([]);
@@ -455,7 +474,8 @@ export default function CodeScreen() {
 
           {error ? <RNText style={{ color: vs.gitD, fontSize: 12, paddingHorizontal: 12, paddingVertical: 6 }}>{error}</RNText> : null}
 
-          <View style={{ flex: terminalOpen ? 0.58 : 1 }}>
+          <View style={{ flex: 1 }} onLayout={(e) => { splitHeight.current = e.nativeEvent.layout.height; }}>
+          <View style={{ flex: terminalOpen && root !== null ? 1 - panelShare : 1 }}>
             <CodeEditorView ref={editor} onReady={() => setReady(true)} onDirty={onDirty} onCursor={(c) => { if (c.path === active || !active) setCursor(c); }} onVimMode={setVimMode} onVimCommand={onVimCommand} />
             {!activeTab && root !== null && !showChooser ? (
               <View style={[StyleSheet.absoluteFill, { backgroundColor: vs.editorBg, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }]}>
@@ -475,8 +495,12 @@ export default function CodeScreen() {
 
           {/* panel */}
           {terminalOpen && root !== null ? (
-            <View style={{ flex: 0.42, borderTopWidth: 1, borderTopColor: vs.panelBorder, backgroundColor: vs.panelBg }}>
-              <View style={{ height: 32, flexDirection: "row", alignItems: "center", paddingLeft: 12, paddingRight: 4 }}>
+            <View style={{ flex: panelShare, borderTopWidth: 1, borderTopColor: vs.panelBorder, backgroundColor: vs.panelBg }}>
+              {/* sash: drag the top edge or the header up/down to resize */}
+              <View {...sash.panHandlers} accessibilityLabel="Geser untuk mengubah tinggi panel" style={{ position: "absolute", top: -10, left: 0, right: 0, height: 20, zIndex: 5, alignItems: "center", justifyContent: "center" }}>
+                <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: vs.sideBarTitle, opacity: 0.5 }} />
+              </View>
+              <View {...sash.panHandlers} style={{ height: 32, flexDirection: "row", alignItems: "center", paddingLeft: 12, paddingRight: 4 }}>
                 {(["problems", "output", "terminal"] as const).map((p) => {
                   const on = panelTab === p;
                   return (
@@ -501,6 +525,7 @@ export default function CodeScreen() {
               </View>
             </View>
           ) : null}
+          </View>
         </View>
 
         {showChooser ? (

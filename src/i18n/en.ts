@@ -485,6 +485,7 @@ export const EN: Record<string, string> = {
   "Tidak ada masalah yang terdeteksi di workspace.": "No problems have been detected in the workspace.",
   "Belum ada output.": "No output yet.",
   "Tutup panel": "Close panel",
+  "Geser untuk mengubah tinggi panel": "Drag to resize the panel",
   "Tutup semua": "Close all",
   "Vim: mati": "Vim: off",
   "Mode Vim aktif": "Vim mode on",
