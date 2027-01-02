@@ -17,7 +17,7 @@ function palette(dark: boolean) {
   const warning = dark ? [255, 159, 10] : [255, 149, 0]; // systemOrange
   const danger = dark ? [255, 69, 58] : [255, 59, 48]; // systemRed
   const info = dark ? [10, 132, 255] : [0, 122, 255]; // systemBlue
-  const accent = dark ? [94, 92, 230] : [88, 86, 214]; // systemIndigo
+  const accent = dark ? [111, 151, 255] : [40, 97, 244]; // Toolsmith blue
   const tint = (c: number[]) => rgba(c[0], c[1], c[2], dark ? 0.2 : 0.12);
   return {
     dark,
