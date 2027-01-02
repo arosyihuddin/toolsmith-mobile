@@ -180,9 +180,11 @@ Catatan:
 
 ### Logo
 
-`assets/brand/logo.svg` sama dengan `toolsmith-console/public/favicon.svg`. Ikon app,
-adaptive icon Android (latar, depan, monokrom), dan splash dibuat dari SVG di
-`assets/brand/` dengan `rsvg-convert -w 1024 -h 1024`.
+`assets/brand/logo.svg` memakai acuan clay `toolsmith-console-public/assets/toolsmith-logo-clay.svg`.
+Ikon app memakai tile clay full-bleed; adaptive icon Android memakai latar gradient,
+anvil enamel di safe-zone, dan siluet monokrom. Splash memakai logo transparan.
+Seluruh PNG 1024×1024 dirender dari SVG di `assets/brand/` dengan
+`rsvg-convert -w 1024 -h 1024`.
 
 ## Lisensi
 
